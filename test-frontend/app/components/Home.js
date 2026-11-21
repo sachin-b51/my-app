@@ -1,741 +1,1220 @@
-
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+
+import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { X, ArrowRight } from "lucide-react";
+import { Inter } from "next/font/google";
+
+const inter = Inter({ subsets: ["latin"] });
+const simpleHeadingStyle = { fontFamily: "inherit", fontWeight: 600, fontStyle: "normal", letterSpacing: "normal", textTransform: "none" };
 
 const apiBaseUrl = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
 ).replace(/\/$/, "");
 
-// Reusable filter card
-function FilterCard({
-  active,
-  title,
-  count,
-  subtitle,
-  onClick,
-  upcoming,
-}) {
-  const cardRef = useRef(null);
-  const spotlightRef = useRef(null);
+// 1. DEFAULT EXAMS DATA (Matches high-design mockups + fallback)
+const defaultExamsData = [
+  {
+    id: 1,
+    name: "NIFT B.Des",
+    shortCode: "NIFT",
+    category: "Design Entrance",
+    categoryKey: "design",
+    badge: "Active",
+    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
+    tags: ["CBT interface", "Timer", "Analysis"],
+    papers: [
+      { id: 101, title: "NIFT 2025 Full Mock Test 01", format: "Full Mock", duration: "120 Mins", marks: "100 Marks", questions: "100 Qs" },
+      { id: 102, title: "NIFT 2024 Solved PYQ Paper", format: "PYQ", duration: "120 Mins", marks: "100 Marks", questions: "100 Qs" },
+      { id: 103, title: "NIFT GAT Reasoning & English Sectional", format: "Sectional", duration: "60 Mins", marks: "50 Marks", questions: "50 Qs" },
+    ],
+  },
+  {
+    id: 2,
+    name: "NID DAT Prelims",
+    shortCode: "NID",
+    category: "Design Entrance",
+    categoryKey: "design",
+    badge: "Active",
+    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
+    tags: ["CBT interface", "Timer", "Analysis"],
+    papers: [
+      { id: 201, title: "NID DAT Prelims 2025 Mock 01", format: "Full Mock", duration: "180 Mins", marks: "100 Marks", questions: "68 Qs" },
+      { id: 202, title: "NID DAT 2024 Official Paper", format: "PYQ", duration: "180 Mins", marks: "100 Marks", questions: "65 Qs" },
+    ],
+  },
+  {
+    id: 3,
+    name: "UCEED (IIT Bombay)",
+    shortCode: "UCEE",
+    category: "Design Entrance",
+    categoryKey: "design",
+    badge: "Active",
+    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
+    tags: ["CBT interface", "Timer", "Analysis"],
+    papers: [
+      { id: 301, title: "UCEED 2025 Part-A Full Mock", format: "Full Mock", duration: "150 Mins", marks: "240 Marks", questions: "57 Qs" },
+      { id: 302, title: "UCEED 2024 Solved Official Paper", format: "PYQ", duration: "180 Mins", marks: "300 Marks", questions: "68 Qs" },
+    ],
+  },
+  {
+    id: 4,
+    name: "NATA 2025",
+    shortCode: "NATA",
+    category: "Architecture",
+    categoryKey: "architecture",
+    badge: "Active",
+    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
+    tags: ["CBT interface", "Timer", "Analysis"],
+    papers: [
+      { id: 401, title: "NATA 2025 Full Length Mock 01", format: "Full Mock", duration: "180 Mins", marks: "200 Marks", questions: "125 Qs" },
+      { id: 402, title: "NATA Architectural Awareness & Math", format: "Sectional", duration: "90 Mins", marks: "100 Marks", questions: "60 Qs" },
+    ],
+  },
+  {
+    id: 5,
+    name: "JEE Paper 2 (B.Arch)",
+    shortCode: "JEE",
+    category: "Architecture",
+    categoryKey: "architecture",
+    badge: "Active",
+    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
+    tags: ["CBT interface", "Timer", "Analysis"],
+    papers: [
+      { id: 501, title: "JEE Main Paper 2 Full CBT Mock", format: "Full Mock", duration: "180 Mins", marks: "400 Marks", questions: "82 Qs" },
+      { id: 502, title: "JEE B.Arch Aptitude & Drawing Theory", format: "Sectional", duration: "120 Mins", marks: "200 Marks", questions: "50 Qs" },
+    ],
+  },
+  {
+    id: 6,
+    name: "CEED (IIT M.Des)",
+    shortCode: "CEED",
+    category: "Master’s & PG",
+    categoryKey: "masters",
+    badge: "Active",
+    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
+    tags: ["CBT interface", "Timer", "Analysis"],
+    papers: [
+      { id: 601, title: "CEED 2025 Part-A Objective Mock", format: "Full Mock", duration: "60 Mins", marks: "100 Marks", questions: "41 Qs" },
+      { id: 602, title: "CEED 2024 Official Solved Mock", format: "PYQ", duration: "180 Mins", marks: "200 Marks", questions: "45 Qs" },
+    ],
+  },
+  {
+    id: 7,
+    name: "NIFT M.Des",
+    shortCode: "NIFT",
+    category: "Master’s & PG",
+    categoryKey: "masters",
+    badge: "Active",
+    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
+    tags: ["CBT interface", "Timer", "Analysis"],
+    papers: [
+      { id: 701, title: "NIFT Master's GAT Advanced Mock", format: "Full Mock", duration: "120 Mins", marks: "100 Marks", questions: "100 Qs" },
+    ],
+  },
+  {
+    id: 8,
+    name: "CUET UG Design",
+    shortCode: "CUET",
+    category: "CUET & Fine Arts",
+    categoryKey: "cuet",
+    badge: "Active",
+    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
+    tags: ["CBT interface", "Timer", "Analysis"],
+    papers: [
+      { id: 801, title: "CUET Fine Arts & Visual Arts Mock", format: "Full Mock", duration: "45 Mins", marks: "200 Marks", questions: "50 Qs" },
+      { id: 802, title: "CUET General Test Sectional Practice", format: "Sectional", duration: "60 Mins", marks: "250 Marks", questions: "60 Qs" },
+    ],
+  },
+  {
+    id: 9,
+    name: "Fine Arts & BFA",
+    shortCode: "Fine",
+    category: "CUET & Fine Arts",
+    categoryKey: "cuet",
+    badge: "Active",
+    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
+    tags: ["CBT interface", "Timer", "Analysis"],
+    papers: [
+      { id: 901, title: "College of Art BFA Theory Mock 01", format: "Full Mock", duration: "60 Mins", marks: "100 Marks", questions: "50 Qs" },
+    ],
+  },
+  {
+    id: 10,
+    name: "Daily GK & Current Affairs",
+    shortCode: "GK",
+    category: "General Knowledge",
+    categoryKey: "gk",
+    badge: "Active",
+    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
+    tags: ["CBT interface", "Timer", "Analysis"],
+    papers: [
+      { id: 1001, title: "Design Culture & Art History Daily Quiz", format: "Daily Quiz", duration: "25 Mins", marks: "50 Marks", questions: "25 Qs" },
+      { id: 1002, title: "National & International Current Affairs", format: "Daily Quiz", duration: "30 Mins", marks: "60 Marks", questions: "30 Qs" },
+    ],
+  },
+];
+
+// Categories definition
+const examCategories = [
+  { label: "All", key: "All" },
+  { label: "Design Entrance", key: "Design Entrance" },
+  { label: "Architecture", key: "Architecture" },
+  { label: "Master’s & PG", key: "Master’s & PG" },
+  { label: "CUET & Fine Arts", key: "CUET & Fine Arts" },
+  { label: "General Knowledge", key: "General Knowledge" },
+];
+
+// Features definition
+const featureList = [
+  {
+    title: "AI-powered questions",
+    desc: "Practice built around the exam pattern, section level and difficulty, so preparation feels realistic.",
+    pill: "Exam-level practice",
+    color: "#9333ea",
+    bg: "#f5ebff",
+    path: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z",
+  },
+  {
+    title: "Real CBT interface",
+    desc: "Timer, question palette, review marking, section flow and a final submit screen.",
+    pill: "Actual test feel",
+    color: "#1556f0",
+    bg: "#e8efff",
+    path: "M4 5h16v11H4zM9 20h6M12 16v4",
+  },
+  {
+    title: "Instant results",
+    desc: "See your score, correct studentAnswers, mistakes and explanations right after you submit.",
+    pill: "Fast feedback",
+    color: "#f59e0b",
+    bg: "#fff4dc",
+    path: "M13 2 4 14h7l-1 8 9-12h-7z",
+  },
+  {
+    title: "Smart analytics",
+    desc: "Track accuracy, speed, strong sections and weak areas to focus your next attempt.",
+    pill: "Performance tracking",
+    color: "#0f9d6c",
+    bg: "#e3f8ee",
+    path: "M5 20V10M12 20V4M19 20v-7",
+  },
+];
+
+// FAQs definition
+const faqItems = [
+  {
+    q: "How do I register for a mock test?",
+    a: "Create an account in a few steps and start practising. Many mocks also run without a login.",
+  },
+  {
+    q: "Which exams are covered?",
+    a: "NIFT, NID, UCEED, NATA, JEE B.Arch, CEED, CUET design and more, with new papers added regularly.",
+  },
+  {
+    q: "Will I get my result immediately?",
+    a: "Yes. Your score and answer review are available as soon as you submit the test.",
+  },
+  {
+    q: "Can I practise one section at a time?",
+    a: "Yes. Choose a sectional mock to focus on a single part of the paper.",
+  },
+];
+
+// CBT Interactive Questions
+const sampleTestQuestions = [
+  {
+    section: "Design",
+    questionText: "A poster pairs a large image on the left with small bold text on the right. This is…",
+    options: ["Symmetry", "Asymmetrical balance", "Repetition", "Proportion"],
+    correctAnswer: 1,
+  },
+  {
+    section: "Design",
+    questionText: "What is the complement of blue on the RYB colour wheel?",
+    options: ["Green", "Violet", "Orange", "Yellow"],
+    correctAnswer: 2,
+  },
+  {
+    section: "GK",
+    questionText: "The National Institute of Design’s main campus is in which city?",
+    options: ["Pune", "Mumbai", "Bengaluru", "Ahmedabad"],
+    correctAnswer: 3,
+  },
+  {
+    section: "Aptitude",
+    questionText: "Find the next number: 2, 6, 12, 20, …",
+    options: ["28", "32", "30", "36"],
+    correctAnswer: 2,
+  },
+  {
+    section: "Design",
+    questionText: "Which type category has small strokes at the ends of letters?",
+    options: ["Sans-serif", "Grotesque", "Neo-grotesque", "Serif"],
+    correctAnswer: 3,
+  },
+  {
+    section: "Architecture",
+    questionText: "On a 1:50 plan, a 5 m wall is drawn as…",
+    options: ["10 cm", "5 cm", "25 cm", "50 cm"],
+    correctAnswer: 0,
+  },
+  {
+    section: "GK",
+    questionText: "UCEED is conducted by which institute?",
+    options: ["IIT Delhi", "IIT Bombay", "IIT Madras", "NID"],
+    correctAnswer: 1,
+  },
+  {
+    section: "Design",
+    questionText: "Which of these is a subtractive primary colour?",
+    options: ["Red", "Green", "Cyan", "Black"],
+    correctAnswer: 2,
+  },
+];
+
+// SAMPLE testimonials: replace with real student reviews before going live
+const studentTestimonials = [
+  { name: "Ananya Sharma", meta: "NIFT B.Des aspirant · Delhi", stars: 5, color: "#9333ea", text: "The CBT screen is almost the same as what I saw at the centre, so I wasn’t nervous about the interface on exam day. " },
+  { name: "Rohan Iyer", meta: "UCEED aspirant · Chennai", stars: 5, color: "#1556f0", text: "I did the sectional tests daily for visualisation and logical reasoning. Seeing which section was dragging my accuracy down made my revision much more focused." },
+  { name: "Priya Nair", meta: "NID DAT Prelims · Kochi", stars: 4, color: "#0f9d6c", text: "Good mix of questions and the answer review is quick. I would like a few more NID-specific papers, but for free practice it is genuinely useful." },
+  { name: "Kabir Singh", meta: "CEED aspirant · Chandigarh", stars: 5, color: "#f59e0b", text: "Started with one mock a week and slowly moved to three. The analysis showed me where I was losing time, and that mattered more to me than the score itself." },
+  { name: "Meera Joshi", meta: "NATA 2025 · Pune", stars: 5, color: "#e11d48", text: "The aptitude and maths sectionals were a good warm-up before my drawing practice. Works fine on my phone too, so I did a few quick sets in the bus." },
+  { name: "Harsh Vardhan Gupta", meta: "CUET UG Design · Lucknow", stars: 4, color: "#0891b2", text: "The daily GK quiz is a nice habit. It takes under half an hour and stops current affairs from piling up. Would love more explanations with the studentAnswers." },
+];
+
+if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
+
+const totalQuestions = sampleTestQuestions.length;
+const prefersReduced = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Splits text into words so each one can slide up inside its own mask
+function Words({ text }) {
+  return text.split(" ").map((word, wordIndex) => (
+    <span key={wordIndex}>
+      <span className="w1"><span>{word}</span></span>{" "}
+    </span>
+  ));
+}
+
+// Number that counts up the first time it scrolls into view (and re-counts if the value changes)
+function CountUp({ to, suffix = "" }) {
+  const ref = useRef(null);
+  const shown = useRef(0);
 
   useEffect(() => {
-    const card = cardRef.current;
-    const spotlight = spotlightRef.current;
-    const supportsPointerHover = window.matchMedia(
-      "(hover: hover) and (pointer: fine)"
-    ).matches;
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (!card || !spotlight || !supportsPointerHover || prefersReducedMotion) {
-      return;
-    }
-
-    function handlePointerEnter(event) {
-      if (event.pointerType !== "mouse") return;
-      card.style.transition =
-        "transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 250ms ease";
-      spotlight.style.transition = "opacity 250ms ease";
-      spotlight.style.opacity = "1";
-    }
-
-    function handlePointerMove(event) {
-      if (event.pointerType !== "mouse") return;
-      const bounds = card.getBoundingClientRect();
-      const x = (event.clientX - bounds.left) / bounds.width;
-      const y = (event.clientY - bounds.top) / bounds.height;
-      const rotateY = (x - 0.5) * 24;
-      const rotateX = (0.5 - y) * 24;
-
-      card.style.transition = "transform 80ms ease-out, box-shadow 200ms ease";
-      card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(12px) scale(1.02)`;
-      card.style.boxShadow = active
-        ? "0 16px 30px rgba(37, 99, 235, 0.28), 0 0 24px rgba(59, 130, 246, 0.2)"
-        : "0 16px 30px rgba(15, 23, 42, 0.16), 0 0 24px rgba(59, 130, 246, 0.16)";
-      spotlight.style.background = `radial-gradient(circle at ${x * 100}% ${y * 100}%, rgba(96, 165, 250, 0.28), transparent 68%)`;
-    }
-
-    function handlePointerLeave() {
-      card.style.transition =
-        "transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 300ms ease";
-      card.style.transform =
-        "perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(0) scale(1)";
-      card.style.boxShadow = active
-        ? "0 4px 12px rgba(37, 99, 235, 0.2), 0 0 18px rgba(59, 130, 246, 0.12)"
-        : "";
-      spotlight.style.transition = "opacity 300ms ease";
-      spotlight.style.opacity = "0";
-    }
-
-    card.addEventListener("pointerenter", handlePointerEnter);
-    card.addEventListener("pointermove", handlePointerMove);
-    card.addEventListener("pointerleave", handlePointerLeave);
-
-    return () => {
-      card.removeEventListener("pointerenter", handlePointerEnter);
-      card.removeEventListener("pointermove", handlePointerMove);
-      card.removeEventListener("pointerleave", handlePointerLeave);
-    };
-  }, [active]);
-
-  return (
-    <button
-      ref={cardRef}
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      data-selected={active}
-      style={{
-        backgroundColor: active ? "#2563eb" : "#f8fafc",
-        borderColor: active ? "#2563eb" : "#e2e8f0",
-        color: active ? "#ffffff" : "#0f172a",
-        transformStyle: "preserve-3d",
-        willChange: "transform",
-      }}
-      className={`group relative flex h-[68px] sm:h-[72px] lg:h-[76px] w-[140px] sm:w-[155px] lg:w-[170px] shrink-0 flex-col justify-between rounded-[13px] sm:rounded-[14px] lg:rounded-[15px] border p-2 sm:p-2.5 lg:px-3 lg:py-2.5 text-left outline-none transition-shadow duration-200 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 ${
-        active
-          ? "shadow-md ring-2 ring-blue-200 hover:shadow-lg"
-          : "hover:border-blue-300 hover:shadow-md"
-      }`}
-    >
-      <span
-        ref={spotlightRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 rounded-[inherit] opacity-0"
-      />
-      <div className="relative z-10 flex w-full items-start justify-between gap-1 sm:gap-1.5">
-        <span className="line-clamp-2 min-w-0 flex-1 text-[12px] sm:text-[13px] lg:text-[14px] font-bold leading-[15px] sm:leading-[16px] lg:leading-[17px]">
-          {title}
-
-          {upcoming && (
-            <span className="ml-1 sm:ml-1.5 inline-block h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-orange-500" />
-          )}
-        </span>
-
-        <span
-          className={`shrink-0 rounded-full px-1.5 py-0.5 sm:px-2 sm:py-1 text-[9px] sm:text-[10px] font-bold leading-none ${
-            active
-              ? "bg-white/20 text-white"
-              : "bg-slate-200 text-slate-600"
-          }`}
-        >
-          {count}
-        </span>
-      </div>
-
-      <p
-        className={`relative z-10 w-full truncate text-[10px] sm:text-[10.5px] lg:text-[11px] font-medium leading-[13px] lg:leading-[14px] ${
-          active ? "text-white/90" : "text-slate-500"
-        }`}
-      >
-        {subtitle}
-
-        {upcoming && (
-          <span className="font-bold text-orange-500">
-            {" "}UPCOMING
-          </span>
-        )}
-      </p>
-    </button>
-  );
-}
-
-// Reusable section container
-function Section({ title, description, children }) {
-  return (
-    <section className="rounded-[18px] sm:rounded-[20px] lg:rounded-[22px] border border-slate-200 bg-white p-3.5 sm:p-4.5 lg:p-5 shadow-sm">
-      <h2 className="text-[16px] sm:text-[17.5px] lg:text-[19px] font-bold leading-5 sm:leading-5.5 lg:leading-6 tracking-tight text-slate-900">
-        {title}
-      </h2>
-
-      <p className="mt-1 text-[11.5px] sm:text-[12.5px] lg:text-[13px] leading-4.5 sm:leading-5 text-slate-500">
-        {description}
-      </p>
-
-      <div className="my-2.5 sm:my-3 h-px bg-slate-100" />
-
-      <div className="no-scrollbar flex gap-2 sm:gap-2.5 lg:gap-3 overflow-x-auto pb-1">
-        {children}
-      </div>
-    </section>
-  );
-}
-
-// Search icon
-function SearchIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="11" cy="11" r="8" />
-      <path d="m21 21-4.35-4.35" />
-    </svg>
-  );
-}
-
-// Empty state document icon
-function DocumentIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="30"
-      height="30"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-      <path d="M14 2v6h6" />
-      <path d="M8 13h8" />
-      <path d="M8 17h8" />
-    </svg>
-  );
-}
-
-function ShareIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="18" cy="5" r="3" />
-      <circle cx="6" cy="12" r="3" />
-      <circle cx="18" cy="19" r="3" />
-      <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
-    </svg>
-  );
-}
-
-// Main content
-export default function Home({ embedded = false }) {
-  const searchParams = useSearchParams();
-  const requestedExamName = searchParams.get("exam")?.trim().toLowerCase();
-  const [examData, setExamData] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [retryKey, setRetryKey] = useState(0);
-  const [selectedExamId, setSelectedExamId] = useState(null);
-  const [selectedSubjectId, setSelectedSubjectId] = useState(null);
-  const [selectedClassificationId, setSelectedClassificationId] = useState(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [paperFormat, setPaperFormat] = useState("all");
-  const [paperScope, setPaperScope] = useState("All");
-  const [shareFeedback, setShareFeedback] = useState({ paperId: null, message: "" });
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadCatalog() {
-      setLoading(true);
-      setError("");
-
-      try {
-        const response = await fetch(`${apiBaseUrl}/lms/test-series`, {
-          signal: controller.signal,
-        });
-        const payload = await response.json();
-
-        if (!response.ok || !payload.success || !Array.isArray(payload.exams)) {
-          throw new Error(payload.message || "The test series could not be loaded.");
-        }
-
-        setExamData(payload.exams);
-        const initialExam =
-          payload.exams.find(
-            (exam) =>
-              requestedExamName &&
-              exam.name?.trim().toLowerCase() === requestedExamName
-          ) ||
-          payload.exams[0];
-        const initialSubject = initialExam?.subjects?.[0];
-        const initialClassification =
-          initialSubject?.classifications?.find(
-            (c) => (c.papers?.length > 0 || c.count > 0)
-          ) || initialSubject?.classifications?.[0];
-
-        setSelectedExamId(initialExam?.id ?? null);
-        setSelectedSubjectId(initialSubject?.id ?? null);
-        setSelectedClassificationId(initialClassification?.id ?? null);
-      } catch (loadError) {
-        if (loadError.name !== "AbortError") {
-          setExamData([]);
-          setError(loadError.message || "The test series could not be loaded.");
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadCatalog();
-    return () => controller.abort();
-  }, [retryKey, requestedExamName]);
-
-  const currentExam =
-    examData.find((exam) => String(exam.id) === String(selectedExamId)) ??
-    examData[0];
-  const subjects = currentExam?.subjects ?? [];
-  const currentSubject =
-    subjects.find((subject) => String(subject.id) === String(selectedSubjectId)) ??
-    subjects[0];
-  const classifications = currentSubject?.classifications ?? [];
-  const currentClassification =
-    classifications.find(
-      (classification) => classification.id === selectedClassificationId
-    ) ?? classifications[0];
-  const papers = (currentClassification?.papers ?? []).filter((paper) => {
-    const matchesFormat = paperFormat === "all" || paper.format === paperFormat;
-    const matchesScope = paperScope === "All" || paper.scope === paperScope;
-    const searchableText = [
-      paper.title,
-      paper.description,
-      paper.format,
-      paper.scope,
-      paper.year,
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase();
-    const matchesSearch = searchableText.includes(searchQuery.trim().toLowerCase());
-
-    return matchesFormat && matchesScope && matchesSearch;
-  });
-
-  function clearFilters() {
-    setSearchQuery("");
-    setPaperFormat("all");
-    setPaperScope("All");
-  }
-
-  function handleExamChange(exam) {
-    const firstSubject = exam.subjects?.[0];
-    const defaultClassification =
-      firstSubject?.classifications?.find(
-        (c) => (c.papers?.length > 0 || c.count > 0)
-      ) || firstSubject?.classifications?.[0];
-
-    setSelectedExamId(exam.id);
-    setSelectedSubjectId(firstSubject?.id ?? null);
-    setSelectedClassificationId(defaultClassification?.id ?? null);
-    clearFilters();
-  }
-
-  function handleSubjectChange(subject) {
-    const defaultClassification =
-      subject.classifications?.find(
-        (c) => (c.papers?.length > 0 || c.count > 0)
-      ) || subject.classifications?.[0];
-
-    setSelectedSubjectId(subject.id);
-    setSelectedClassificationId(defaultClassification?.id ?? null);
-    clearFilters();
-  }
-
-  async function handleShare(paper) {
-    const shareUrl = new URL(
-      `/resgister?paperId=${encodeURIComponent(paper.id)}`,
-      window.location.origin
-    ).toString();
-    const shareData = {
-      title: paper.title,
-      text: `${paper.title} - ${currentSubject?.name || currentExam?.name || "Test"}`,
-      url: shareUrl,
-    };
-
-    setShareFeedback({ paperId: paper.id, message: "" });
-
-    try {
-      if (navigator.share) {
-        try {
-          await navigator.share(shareData);
-          setShareFeedback({ paperId: paper.id, message: "Test link shared." });
-          return;
-        } catch (shareError) {
-          if (shareError.name === "AbortError") return;
-        }
-      }
-
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareUrl);
-      } else {
-        const input = document.createElement("textarea");
-        input.value = shareUrl;
-        input.setAttribute("readonly", "");
-        input.style.position = "fixed";
-        input.style.opacity = "0";
-        document.body.appendChild(input);
-        let copied = false;
-        try {
-          input.select();
-          copied = document.execCommand("copy");
-        } finally {
-          document.body.removeChild(input);
-        }
-
-        if (!copied) {
-          throw new Error("The browser could not copy the test link.");
-        }
-      }
-
-      setShareFeedback({ paperId: paper.id, message: "Test link copied." });
-    } catch (shareError) {
-      if (shareError.name === "AbortError") return;
-      setShareFeedback({
-        paperId: paper.id,
-        message: "Could not share this test. Please try again.",
+    const el = ref.current;
+    if (!el) return;
+    const run = () => {
+      const animationCounter = { value: shown.current };
+      gsap.to(animationCounter, {
+        value: to,
+        duration: prefersReduced() ? 0 : 1.4,
+        ease: "power2.out",
+        onUpdate: () => {
+          shown.current = animationCounter.value;
+          el.textContent = Math.round(animationCounter.value) + suffix;
+        },
       });
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        run();
+        io.disconnect();
+      }
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [to, suffix]);
+
+  return <b ref={ref}>{`0${suffix}`}</b>;
+}
+
+export default function Home({ embedded = false }) {
+  const pageRootRef = useRef(null);
+  const scrollProgressBarRef = useRef(null);
+  const heroRef = useRef(null);
+  const mockTestRef = useRef(null);
+  const questionBoxRef = useRef(null);
+  const examGridRef = useRef(null);
+  const categoryIndicatorRef = useRef(null);
+  const categoryButtonsRef = useRef({});
+  const resultRingRef = useRef(null);
+  const percentageTextRef = useRef(null);
+  const faqHoverTimerRef = useRef(null);
+
+  // REACT STATE: values that can change on the screen.
+  // Exam list and selected category
+  const [exams, setExams] = useState(defaultExamsData);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedExamForModal, setSelectedExamForModal] = useState(null);
+
+  // These states control the sample mock test (CBT widget).
+  // Interactive CBT widget
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [studentAnswers, setStudentAnswers] = useState(Array(totalQuestions).fill(-1));
+  const [reviewMarkedQuestions, setReviewMarkedQuestions] = useState(Array(totalQuestions).fill(false));
+  const [showInstantFeedback, setShowInstantFeedback] = useState(true);
+  const [isMockTestSubmitted, setIsMockTestSubmitted] = useState(false);
+  const [remainingTimeSeconds, setRemainingTimeSeconds] = useState(7182);
+
+  // This state stores which FAQ answer is currently open.
+  // FAQ
+  const [openFaqIndex, setOpenFaqIndex] = useState(0);
+  const [headlineWord, setHeadlineWord] = useState("growth");
+
+  useEffect(() => {
+    if (prefersReduced()) return;
+
+    const words = ["growth", "progress", "scores", "streak"];
+    let currentWord = "growth";
+    let targetWord = "";
+    let characterIndex = currentWord.length;
+    let deleting = true;
+    let timeoutId;
+
+    function typeNextCharacter() {
+      if (deleting) {
+        characterIndex -= 1;
+        setHeadlineWord(currentWord.slice(0, characterIndex));
+
+        if (characterIndex === 0) {
+          const nextWords = words.filter((word) => word !== currentWord);
+          targetWord = nextWords[Math.floor(Math.random() * nextWords.length)];
+          deleting = false;
+          timeoutId = window.setTimeout(typeNextCharacter, 80);
+          return;
+        }
+
+        timeoutId = window.setTimeout(typeNextCharacter, 28);
+        return;
+      }
+
+      characterIndex += 1;
+      setHeadlineWord(targetWord.slice(0, characterIndex));
+
+      if (characterIndex === targetWord.length) {
+        currentWord = targetWord;
+        deleting = true;
+        timeoutId = window.setTimeout(typeNextCharacter, 1100);
+        return;
+      }
+
+      timeoutId = window.setTimeout(typeNextCharacter, 42);
+    }
+
+    timeoutId = window.setTimeout(typeNextCharacter, 1200);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
+  // useEffect runs this API request when the Home component first appears.
+  /* ---------- data ---------- */
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const res = await fetch(`${apiBaseUrl}/lms/test-series`);
+        const data = await res.json();
+        if (data.success && Array.isArray(data.exams) && data.exams.length > 0) {
+          const loaded = data.exams.map((exam, index) => {
+            const allPapers = [];
+            (exam.subjects || []).forEach((subject) => {
+              (subject.classifications || []).forEach((classification) => {
+                (classification.papers || []).forEach((paper) => {
+                  allPapers.push({
+                    id: paper.id,
+                    title: paper.title || `${exam.name} Paper`,
+                    format: paper.format || "Full Mock",
+                    duration: paper.durationMinutes ? `${paper.durationMinutes} Mins` : "120 Mins",
+                    marks: paper.totalMarks ? `${paper.totalMarks} Marks` : "100 Marks",
+                    questions: paper.questionCount ? `${paper.questionCount} Qs` : "50 Qs",
+                    testUrl: paper.testUrl,
+                  });
+                });
+              });
+            });
+
+            const lower = (exam.name || "").toLowerCase();
+            let catName = "Design Entrance";
+            let short = "NIFT";
+            if (lower.includes("nata") || lower.includes("arch") || lower.includes("jee")) {
+              catName = "Architecture";
+              short = lower.includes("nata") ? "NATA" : "JEE";
+            } else if (lower.includes("ceed") || lower.includes("m.des") || lower.includes("master")) {
+              catName = "Master’s & PG";
+              short = lower.includes("ceed") ? "CEED" : "NIFT";
+            } else if (lower.includes("cuet") || lower.includes("fine art") || lower.includes("bfa")) {
+              catName = "CUET & Fine Arts";
+              short = lower.includes("cuet") ? "CUET" : "Fine";
+            } else if (lower.includes("gk") || lower.includes("current") || lower.includes("affairs")) {
+              catName = "General Knowledge";
+              short = "GK";
+            }
+
+            return {
+              id: exam.id || index + 1,
+              name: exam.name,
+              shortCode: short,
+              category: catName,
+              badge: "Active",
+              description: exam.description || "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
+              tags: ["CBT interface", "Timer", "Analysis"],
+              papers: allPapers.length > 0 ? allPapers : (defaultExamsData[index % defaultExamsData.length]?.papers || []),
+            };
+          });
+          setExams(loaded);
+        }
+      } catch (e) {
+        // Keep defaultExamsData
+      }
+    }
+    loadData();
+  }, []);
+
+  // Card heights changed -> recalculate scroll triggers
+  useEffect(() => {
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
+  }, [exams]);
+
+  /* ---------- scroll progress bar ---------- */
+  useEffect(() => {
+    const update = () => {
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      const progressRatio = total > 0 ? Math.min(Math.max(window.scrollY / total, 0), 1) : 0;
+      if (scrollProgressBarRef.current) scrollProgressBarRef.current.style.transform = `scaleX(${progressRatio})`;
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
+  /* ---------- GSAP: intro, reveals, magnetic buttons (skipped for reduced motion) ---------- */
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+    mm.add(
+      "(prefers-reduced-motion: no-preference)",
+      () => {
+        const selectElements = gsap.utils.selector(pageRootRef);
+
+        // The one orchestrated moment: hero intro
+        gsap
+          .timeline({ defaults: { ease: "power3.out" } })
+          .from(selectElements(".w1 > span"), { yPercent: 110, rotate: 4, duration: 0.9, stagger: 0.07 }, 0.1)
+          .from(selectElements(".hero-in"), { y: 24, opacity: 0, duration: 0.7, stagger: 0.1, clearProps: "opacity,transform" }, 0.35)
+          .from(selectElements(".cbt"), { y: 40, opacity: 0, duration: 0.9, clearProps: "opacity" }, 0.3)
+          .fromTo(selectElements(".scribble"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.8, ease: "power2.inOut", clearProps: "clipPath" }, 0.95)
+          .from(selectElements(".chip"), { scale: 0, duration: 0.6, ease: "back.out(2.5)", stagger: 0.15 }, 1.1);
+
+        gsap.to(selectElements(".chip.c1"), { y: -8, duration: 2.2, yoyo: true, repeat: -1, ease: "sine.inOut" });
+        gsap.to(selectElements(".chip.c2"), { y: 8, duration: 2.6, yoyo: true, repeat: -1, ease: "sine.inOut" });
+
+        // Section reveals, batched as they scroll in
+        const targets = selectElements(".sh, .cats, .grid .card, .f, .tcard, .faq-side, .qa, .band");
+        gsap.set(targets, { y: 30, opacity: 0, transition: "none" });
+        const reveal = (batch) =>
+          gsap.to(batch, {
+            y: 0,
+            opacity: 1,
+            duration: 0.7,
+            stagger: 0.08,
+            ease: "power3.out",
+            overwrite: true,
+            clearProps: "opacity,transform,transition",
+          });
+        ScrollTrigger.batch(targets, { start: "top 92%", once: true, onEnter: reveal, onLeave: reveal });
+
+      },
+      pageRootRef
+    );
+    return () => mm.revert();
+  }, []);
+
+  /* ---------- category indicator slides to the active pill ---------- */
+  useEffect(() => {
+    const btn = categoryButtonsRef.current[selectedCategory];
+    if (!btn || !categoryIndicatorRef.current) return;
+    gsap.to(categoryIndicatorRef.current, {
+      y: btn.offsetTop - 10,
+      duration: prefersReduced() ? 0 : 0.5,
+      ease: "back.out(1.5)",
+    });
+  }, [selectedCategory]);
+
+  /* ---------- cards re-enter when the category filter changes ---------- */
+  const firstFilter = useRef(true);
+  useEffect(() => {
+    if (firstFilter.current) { firstFilter.current = false; return; }
+    if (prefersReduced() || !examGridRef.current) return;
+    gsap.fromTo(
+      examGridRef.current.children,
+      { y: 24, opacity: 0, scale: 0.96 },
+      { y: 0, opacity: 1, scale: 1, duration: 0.5, stagger: 0.05, ease: "power3.out", clearProps: "opacity,transform" }
+    );
+  }, [selectedCategory]);
+
+  /* ---------- FAQ: one open at a time, smooth height ---------- */
+  const firstFaq = useRef(true);
+  useEffect(() => {
+    if (!pageRootRef.current) return;
+    pageRootRef.current.querySelectorAll(".qa .a").forEach((el, i) => {
+      gsap.to(el, {
+        height: i === openFaqIndex ? "auto" : 0,
+        duration: firstFaq.current || prefersReduced() ? 0 : 0.45,
+        ease: "power3.inOut",
+        overwrite: true,
+      });
+    });
+    firstFaq.current = false;
+  }, [openFaqIndex]);
+
+  const faqEnter = (idx) => (e) => {
+    if (e.pointerType === "touch") return;
+    clearTimeout(faqHoverTimerRef.current);
+    faqHoverTimerRef.current = setTimeout(() => setOpenFaqIndex(idx), 90); // small delay avoids flicker while sweeping
+  };
+  const faqLeave = () => clearTimeout(faqHoverTimerRef.current);
+
+  /* ---------- CBT widget ---------- */
+  useEffect(() => {
+    if (isMockTestSubmitted) return;
+    const id = setInterval(() => setRemainingTimeSeconds((p) => (p > 0 ? p - 1 : 0)), 1000);
+    return () => clearInterval(id);
+  }, [isMockTestSubmitted]);
+
+  const formatTimer = (remainingSeconds) =>
+    [Math.floor(remainingSeconds / 3600), Math.floor((remainingSeconds % 3600) / 60), remainingSeconds % 60].map((v) => String(v).padStart(2, "0")).join(":");
+
+  // Calculate correct and wrong answers using a simple for loop.
+  let correct = 0;
+  let wrong = 0;
+
+  for (let i = 0; i < studentAnswers.length; i++) {
+    if (studentAnswers[i] !== -1) {
+      if (studentAnswers[i] === sampleTestQuestions[i].correctAnswer) {
+        correct = correct + 1;
+      } else {
+        wrong = wrong + 1;
+      }
     }
   }
+  const totalAnswered = correct + wrong;
+  const score = correct * 4 - wrong;
+  const accuracy = totalAnswered > 0 ? Math.round((correct / totalAnswered) * 100) : 0;
 
-  const ContentWrapper = embedded ? "div" : "main";
+  // Save the option selected by the student.
+  // First copy the answers array, then update the current question.
+  function handleSelectAnswer(optIdx) {
+    if (isMockTestSubmitted) return;
+
+    const updatedAnswers = [...studentAnswers];
+    updatedAnswers[currentQuestionIndex] = optIdx;
+    setStudentAnswers(updatedAnswers);
+  }
+
+  const handlePreviousQuestion = () => {
+    if (currentQuestionIndex > 0) {
+      setCurrentQuestionIndex(currentQuestionIndex - 1);
+    }
+  };
+
+  const handleNextQuestion = () => {
+    if (currentQuestionIndex === totalQuestions - 1) {
+      setIsMockTestSubmitted(true);
+    } else {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+    }
+  };
+  // Mark or unmark the current question for review.
+  const handleToggleReviewMark = () => {
+    const updatedMarked = [...reviewMarkedQuestions];
+    updatedMarked[currentQuestionIndex] = !updatedMarked[currentQuestionIndex];
+    setReviewMarkedQuestions(updatedMarked);
+  };
+  // Reset the mock test so the user can attempt it again.
+  const handleResetMockTest = () => {
+    setCurrentQuestionIndex(0);
+    setStudentAnswers(Array(totalQuestions).fill(-1));
+    setReviewMarkedQuestions(Array(totalQuestions).fill(false));
+    setRemainingTimeSeconds(7182);
+    setIsMockTestSubmitted(false);
+  };
+
+  // Question slides in from the direction you navigated
+  const previousQuestionIndex = useRef(0);
+  useEffect(() => {
+    if (currentQuestionIndex !== previousQuestionIndex.current && questionBoxRef.current && !prefersReduced()) {
+      const dir = currentQuestionIndex > previousQuestionIndex.current ? 1 : -1;
+      gsap.fromTo(questionBoxRef.current, { x: dir * 28, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: "power3.out", clearProps: "transform,opacity" });
+    }
+    previousQuestionIndex.current = currentQuestionIndex;
+  }, [currentQuestionIndex]);
+
+  const currentQuestion = sampleTestQuestions[currentQuestionIndex];
+  const selectedAnswerIndex = studentAnswers[currentQuestionIndex];
+  const isCorrect = selectedAnswerIndex === currentQuestion.correctAnswer;
+  const showFeedback = showInstantFeedback && selectedAnswerIndex >= 0;
+
+  // The picked letter pops
+  useEffect(() => {
+    if (selectedAnswerIndex < 0 || prefersReduced()) return;
+    const el = mockTestRef.current?.querySelector(".opt.on i");
+    if (el) gsap.fromTo(el, { scale: 0.5 }, { scale: 1, duration: 0.5, ease: "back.out(3)" });
+  }, [selectedAnswerIndex, currentQuestionIndex]);
+
+  // Result screen: ring + number + section bars
+  useEffect(() => {
+    if (!isMockTestSubmitted) return;
+    const scorePercentage = Math.round((correct / totalQuestions) * 100);
+    const reducedMotion = prefersReduced();
+    const percentageAnimation = { value: 0 };
+    gsap.to(percentageAnimation, {
+      value: scorePercentage,
+      duration: reducedMotion ? 0 : 1.2,
+      ease: "power3.out",
+      onUpdate: () => {
+        if (percentageTextRef.current) percentageTextRef.current.textContent = `${Math.round(percentageAnimation.value)}%`;
+        if (resultRingRef.current) resultRingRef.current.style.strokeDashoffset = 326.7 * (1 - percentageAnimation.value / 100);
+      },
+    });
+    if (!reducedMotion) gsap.from(mockTestRef.current.querySelectorAll(".bars u"), { scaleX: 0, duration: 0.8, delay: 0.3, stagger: 0.1, ease: "power3.out" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMockTestSubmitted]);
+
+  const getSectionBreakdown = () => {
+    const groups = {};
+    sampleTestQuestions.forEach((questionItem, questionIndex) => {
+      if (!groups[questionItem.section]) groups[questionItem.section] = { total: 0, correct: 0 };
+      groups[questionItem.section].total += 1;
+      if (studentAnswers[questionIndex] === questionItem.correctAnswer) groups[questionItem.section].correct += 1;
+    });
+    return groups;
+  };
+
+  /* ---------- hero: cursor light + panel tilt ---------- */
+  const handleHeroMouseMove = (e) => {
+    if (!heroRef.current || prefersReduced() || e.pointerType === "touch") return;
+    const r = heroRef.current.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    heroRef.current.style.setProperty("--mx", `${x * 100}%`);
+    heroRef.current.style.setProperty("--my", `${y * 100}%`);
+    gsap.to(mockTestRef.current, { rotateY: (x - 0.5) * 8, rotateX: (0.5 - y) * 6, transformPerspective: 900, duration: 0.8, ease: "power2.out", overwrite: "auto" });
+  };
+  const handleHeroMouseLeave = () =>
+    gsap.to(mockTestRef.current, { rotateX: 0, rotateY: 0, duration: 1, ease: "elastic.out(1,.5)", overwrite: "auto" });
+
+  /* ---------- exam cards: glow follows cursor, 3D tilt ---------- */
+  const handleCardMove = (e) => {
+    if (e.pointerType === "touch" || prefersReduced()) return;
+    const c = e.currentTarget;
+    const r = c.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    c.style.setProperty("--x", `${x}px`);
+    c.style.setProperty("--y", `${y}px`);
+    gsap.to(c, { rotateY: (x / r.width - 0.5) * 10, rotateX: (0.5 - y / r.height) * 10, transformPerspective: 900, duration: 0.5, ease: "power2.out", overwrite: "auto" });
+  };
+  const handleCardEnter = (e) => {
+    if (e.pointerType === "touch" || prefersReduced()) return;
+    gsap.to(e.currentTarget, { y: -8, duration: 0.4, ease: "power3.out", overwrite: "auto" });
+  };
+  const handleCardLeave = (e) => {
+    if (prefersReduced()) return;
+    gsap.to(e.currentTarget, { y: 0, rotateX: 0, rotateY: 0, duration: 0.6, ease: "elastic.out(1,.6)", overwrite: "auto" });
+  };
+  /* ---------- exam modal ---------- */
+
+  // Calculate the exams and paper counts shown on the page.
+  /* ---------- derived data ---------- */
+  const filteredExamList = exams.filter((exam) =>
+    selectedCategory === "All" || exam.category === selectedCategory
+  );
+  const getCategoryCount = (categoryName) => (categoryName === "All" ? exams.length : exams.filter((exam) => exam.category === categoryName).length);
+  // Count all papers across every exam.
+  let totalPapers = 0;
+  for (let i = 0; i < exams.length; i++) {
+    if (exams[i].papers) {
+      totalPapers = totalPapers + exams[i].papers.length;
+    }
+  }
+  const goExams = (e) => {
+    e?.preventDefault();
+    document.getElementById("exams")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
-    <ContentWrapper
-      className={`mt-3 bg-white p-3 sm:p-4 ${embedded ? "min-h-0" : "min-h-screen"}`}
-    >
-      <div className="mx-auto max-w-[1240px] space-y-5 rounded-[18px] border border-slate-200 bg-white p-3 sm:p-5">
-        {loading && (
-          <div
-            className="rounded-[15px] border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-700"
-            role="status"
-          >
-            Loading test series from the database...
-          </div>
-        )}
+    <div className={`${inter.className} home-page-root`} ref={pageRootRef} data-embedded={embedded || undefined}>
+      <div className="home-fireflies" aria-hidden="true">
+        <span /><span /><span /><span /><span /><span />
+        <span /><span /><span /><span /><span /><span />
+      </div>
+      <style jsx global>{`
+        .home-page-root,
+        .home-page-root * {
+          font-family: ${inter.style.fontFamily}, sans-serif !important;
+        }
 
-        {/* LEVEL 1: EXAMINATION */}
-        <Section
-          title="Select Target Examination"
-          description="Click any exam below to isolate and view only its dedicated test papers."
-        >
-          {examData.length ? (
-            examData.map((exam) => (
-              <FilterCard
-                key={exam.id}
-                title={exam.name}
-                count={exam.count}
-                subtitle={`${exam.count} Subjects${exam.description ? ` · ${exam.description}` : ""}`}
-                upcoming={Boolean(exam.upcoming)}
-                active={currentExam === exam}
-                onClick={() => handleExamChange(exam)}
-              />
-            ))
-          ) : (
-            !loading && (
-              <p className="text-sm text-slate-500">
-                No published examinations are available.
-              </p>
-            )
-          )}
-        </Section>
+        /* Compact hero typography and spacing */
+        .home-page-root .home-hero h1 {
+          font-size: clamp(2.35rem, 4.2vw, 3.8rem) !important;
+          line-height: 1.04 !important;
+          letter-spacing: -0.045em !important;
+          margin: 0 0 12px !important;
+          max-width: 100%;
+        }
 
-        {/* LEVEL 2: SUBJECT */}
-        <Section
-          title="Select Subject / Paper"
-          description={`Filter mock papers by specific subject syllabus for ${currentExam?.name || "the selected exam"}.`}
-        >
-          {subjects.length ? (
-            subjects.map((subject) => (
-              <FilterCard
-                key={subject.id}
-                title={subject.name}
-                count={subject.count}
-                subtitle={`${subject.count} Papers${subject.description ? ` · ${subject.description}` : ""}`}
-                active={currentSubject === subject}
-                onClick={() => handleSubjectChange(subject)}
-              />
-            ))
-          ) : (
-            <p className="text-sm text-slate-500">
-              No published subjects are available for this examination.
-            </p>
-          )}
-        </Section>
+        .home-page-root .home-hero .hero-title-line {
+          display: block;
+          white-space: nowrap;
+          width: max-content;
+          max-width: 100%;
+        }
 
-        {/* LEVEL 3: PAPER CLASSIFICATION */}
-        <Section
-          title="Select Paper Classification"
-          description={`Select a paper classification for ${currentExam?.name || "the selected exam"}.`}
-        >
-          {classifications.length ? (
-            classifications.map((classification) => (
-              <FilterCard
-                key={classification.id}
-                title={classification.name}
-                count={classification.count}
-                subtitle={`${classification.count} ${
-                  classification.count === 1 ? "Paper" : "Papers"
-                }`}
-                active={
-                  currentClassification === classification
-                }
-                onClick={() => setSelectedClassificationId(classification.id)}
-              />
-            ))
-          ) : (
-            <p className="text-sm text-slate-500">
-              No published paper classifications are available for this subject.
-            </p>
-          )}
-        </Section>
+        .home-page-root .home-hero .hero-title-line .w1 {
+          display: inline-block;
+        }
 
-        {/* SEARCH AND FILTER BAR */}
-        <section className="rounded-[16px] sm:rounded-[18px] lg:rounded-[20px] border border-slate-200 bg-slate-50 p-2.5 sm:p-4 lg:p-5">
-          <div className="flex flex-col gap-2.5 sm:gap-3 lg:flex-row lg:items-center">
-            <div className="relative min-w-0 flex-1">
-              <span className="pointer-events-none absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 text-slate-400">
-                <SearchIcon />
+        .home-page-root .typewriter-cursor {
+          display: inline-block;
+          height: 0.85em;
+          margin-left: 0.06em;
+          border-left: 0.07em solid currentColor;
+          vertical-align: -0.05em;
+          animation: hero-typewriter-caret 700ms steps(2, end) infinite;
+        }
+
+        @keyframes hero-typewriter-caret {
+          50% {
+            opacity: 0;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .home-page-root .typewriter-cursor {
+            animation: none;
+          }
+        }
+
+        .home-page-root .home-hero .hero-title-line + .hero-title-line {
+          margin-top: 8px;
+        }
+
+        .home-page-root .home-hero .lead {
+          margin-top: 16px !important;
+          margin-bottom: 18px !important;
+        }
+
+        .home-page-root .home-hero .cta {
+          margin-top: 16px !important;
+        }
+
+        .home-page-root .home-hero .quick {
+          margin-top: 12px !important;
+        }
+
+        .home-page-root .home-hero .stats {
+          margin-top: 16px !important;
+        }
+
+        /* FAQ matches the full content width used by the other sections */
+        .home-page-root #faq .faq-grid {
+          width: 100% !important;
+          max-width: none !important;
+          align-items: stretch !important;
+        }
+
+        .home-page-root #faq .faq-side {
+          width: 100% !important;
+          max-width: none !important;
+          text-align: center !important;
+          display: flex;
+          justify-content: center;
+        }
+
+        .home-page-root #faq .faq-side h2 {
+          width: 100%;
+          text-align: center !important;
+        }
+
+        .home-page-root #faq .faq-list {
+          width: 100% !important;
+          max-width: none !important;
+        }
+
+        @media (max-width: 640px) {
+          .home-page-root .home-hero h1 {
+            font-size: clamp(2rem, 8vw, 3rem) !important;
+          }
+        }
+      `}</style>
+      <div className="pd-bar" ref={scrollProgressBarRef} aria-hidden="true" />
+
+      <main className="wrap pt-20 pb-16">
+        {/* 1. HERO */}
+        <div className="home-hero" ref={heroRef} id="hero" onPointerMove={handleHeroMouseMove} onPointerLeave={handleHeroMouseLeave}>
+          <div className="hero-grid" aria-hidden="true" />
+          <i className="cm tl" aria-hidden="true" /><i className="cm tr" aria-hidden="true" />
+          <i className="cm bl" aria-hidden="true" /><i className="cm br" aria-hidden="true" />
+          <div>
+            <span className="pill hero-in mb-4"><i />Free mock tests, no login needed</span>
+
+            <h1 style={simpleHeadingStyle} aria-label="Practice smarter. Track your growth.">
+              <span aria-hidden="true">
+                <span className="hero-title-line">
+                  <Words text="Practice smarter" />
+                </span>
+                <span className="c hero-title-line">
+                  <span className="u">
+                    <Words text="Track your" />
+                    <span>{headlineWord}</span>
+                    <span className="typewriter-cursor" aria-hidden="true" />
+                    <svg className="scribble" viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M3 9C60 2 120 13 180 6S270 4 297 8" /></svg>
+                  </span>
+                </span>
               </span>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder={`Search ${currentExam?.name || "test"} papers by title, format, or keywords...`}
-                className="h-11 sm:h-12 w-full rounded-[13px] sm:rounded-[15px] border border-slate-300 bg-white pl-10 sm:pl-12 pr-4 text-xs sm:text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              />
+            </h1>
+
+            <p className="lead hero-in">
+              Pick your exam, run a full or sectional CBT with a live timer, and see your score and answer review the moment you submit.
+            </p>
+
+            <div className="cta hero-in">
+              <a className="btn p" href="#exams" onClick={goExams}>
+                <span>Start practising</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+              </a>
+              <a className="btn g" href="#exams" onClick={goExams}>Explore exams</a>
             </div>
 
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3 lg:gap-3">
-              <select
-                value={paperFormat}
-                onChange={(event) => setPaperFormat(event.target.value)}
-                className="h-11 sm:h-12 w-full rounded-[13px] sm:rounded-[15px] border border-slate-400 bg-white px-3 sm:px-4 text-xs sm:text-sm text-slate-800 outline-none focus:ring-1 focus:ring-blue-200 sm:w-[220px] lg:w-[285px]"
-                aria-label="Filter paper format"
-              >
-                <option value="all">All Formats</option>
-                <option value="PYQ">Prev. Year Paper (PYQ)</option>
-                <option value="MCQ">MCQ</option>
-                <option value="Sketching">Sketching</option>
-              </select>
+            <div className="quick hero-in">
+              <button type="button" onClick={() => { setSelectedCategory("General Knowledge"); goExams(); }}>Daily GK quiz</button>
+            </div>
 
-              <div className="flex h-11 sm:h-12 shrink-0 items-center justify-center rounded-[13px] sm:rounded-[15px] border border-slate-200 bg-slate-200/60 p-1">
-                {["All", "Full", "Sectional"].map((scope) => (
-                  <button
-                    key={scope}
-                    type="button"
-                    onClick={() => setPaperScope(scope)}
-                    aria-pressed={paperScope === scope}
-                    className={`flex-1 sm:flex-initial h-full rounded-[9px] sm:rounded-[11px] px-2.5 sm:px-3 text-xs sm:text-sm font-medium transition-colors ${
-                      paperScope === scope
-                        ? "bg-white text-slate-900 shadow-sm"
-                        : "text-slate-500 hover:text-slate-900"
-                    }`}
-                  >
-                    {scope}
-                  </button>
-                ))}
+            <div className="stats mt-4">
+              <div><CountUp to={exams.length} /><span>Available exams</span></div>
+              <div><CountUp to={totalPapers} /><span>Practice papers</span></div>
+            </div>
+          </div>
+
+          {/* Live CBT widget */}
+          <div className="stage">
+            <i className="sheet s1" aria-hidden="true" /><i className="sheet s2" aria-hidden="true" />
+            <div className="swatches" aria-hidden="true"><i style={{ background: "#1556f0" }} /><i style={{ background: "#4de3f7" }} /><i style={{ background: "#f59e0b" }} /><i style={{ background: "#9333ea" }} /></div>
+            <div className="cbt" ref={mockTestRef} id="cbt" aria-label="Sample mock test">
+              <div className="cbt-h">
+                <span><b>NIFT B.Des · Mock 1</b><span className="sec">{currentQuestion.section}</span></span>
+                <span className="timer">{formatTimer(remainingTimeSeconds)}</span>
               </div>
+
+              <div className="prog"><i style={{ width: `${(totalAnswered / totalQuestions) * 100}%` }} /></div>
+
+              <div className="qm">
+                <span>Question {currentQuestionIndex + 1} of {totalQuestions}</span>
+                <span>+4 correct · −1 wrong</span>
+              </div>
+
+              <div className="qb" ref={questionBoxRef}>
+                <div className="q">{currentQuestion.questionText}</div>
+                <div className="opts">
+                  {currentQuestion.options.map((optText, optIdx) => {
+                    let cls = "opt";
+                    if (selectedAnswerIndex === optIdx) cls += " on";
+                    if (showFeedback) {
+                      if (optIdx === currentQuestion.correctAnswer) cls += " ok";
+                      else if (selectedAnswerIndex === optIdx) cls += " no";
+                    }
+                    return (
+                      <button key={optIdx} type="button" className={cls} onClick={() => handleSelectAnswer(optIdx)}>
+                        <i>{"ABCD"[optIdx]}</i>
+                        <span>{optText}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className={`fb ${showFeedback ? (isCorrect ? "g" : "r") : ""}`} aria-live="polite">
+                  {showFeedback && (isCorrect ? "Correct  +4" : `Incorrect  −1 · answer: ${currentQuestion.options[currentQuestion.correctAnswer]}`)}
+                </div>
+              </div>
+
+              <div className="nav2">
+                <button type="button" className="nb" onClick={handlePreviousQuestion} disabled={currentQuestionIndex === 0}>Previous</button>
+                <button type="button" className={`nb ${reviewMarkedQuestions[currentQuestionIndex] ? "on" : ""}`} onClick={handleToggleReviewMark}>
+                  {reviewMarkedQuestions[currentQuestionIndex] ? "Marked ✓" : "Mark for review"}
+                </button>
+                <button type="button" className="nb pr" onClick={handleNextQuestion}>{currentQuestionIndex === totalQuestions - 1 ? "Submit" : "Next"}</button>
+              </div>
+
+              <div className="pal">
+                {sampleTestQuestions.map((_, i) => {
+                  let cls = "";
+                  if (studentAnswers[i] >= 0) cls += " a";
+                  if (reviewMarkedQuestions[i]) cls += " m";
+                  if (i === currentQuestionIndex) cls += " c";
+                  return (
+                    <button key={i} type="button" className={cls.trim()} onClick={() => setCurrentQuestionIndex(i)} aria-label={`Go to question ${i + 1}`}>
+                      {i + 1}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="f2">
+                <label className="sw">
+                  <input type="checkbox" checked={showInstantFeedback} onChange={(e) => setShowInstantFeedback(e.target.checked)} />
+                  <span className="trk" />
+                  Instant feedback
+                </label>
+              </div>
+
+              <div className="chip c1">Score <b>{score > 0 ? `+${score}` : score}</b></div>
+              <div className="chip c2">Accuracy <b>{totalAnswered > 0 ? `${accuracy}%` : "—"}</b></div>
+
+              <div className={`res ${isMockTestSubmitted ? "show" : ""}`}>
+                {isMockTestSubmitted && (
+                  <>
+                    <div className="ring">
+                      <svg viewBox="0 0 120 120">
+                        <circle className="t" cx="60" cy="60" r="52" />
+                        <circle className="v" ref={resultRingRef} cx="60" cy="60" r="52" strokeDasharray="326.7" style={{ strokeDashoffset: 326.7 }} />
+                      </svg>
+                      <b ref={percentageTextRef}>0%</b>
+                    </div>
+                    <strong>Score {score} of {totalQuestions * 4}</strong>
+                    <div className="rs">
+                      <div><b>{correct}</b>Correct</div>
+                      <div><b>{wrong}</b>Wrong</div>
+                      <div><b>{totalQuestions - totalAnswered}</b>Skipped</div>
+                    </div>
+                    <div className="bars">
+                      {Object.entries(getSectionBreakdown()).map(([name, d]) => (
+                        <div key={name} style={{ display: "contents" }}>
+                          <span>{name}</span>
+                          <i><u style={{ "--w": `${(d.correct / d.total) * 100}%` }} /></i>
+                          <em>{d.correct}/{d.total}</em>
+                        </div>
+                      ))}
+                    </div>
+                    <button type="button" className="nb pr" onClick={handleResetMockTest} style={{ flex: "none", width: "100%" }}>Try again</button>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 2. MARQUEE */}
+        <div className="mq" aria-hidden="true">
+          <div>{[...exams, ...exams].map((ex, i) => <span key={i}>{ex.name.split(" (")[0]}</span>)}</div>
+        </div>
+
+        {/* 3. CHOOSE YOUR EXAM */}
+        <section id="exams" className="home-section">
+          <div className="sh">
+            <div>
+              <h2>Choose your exam</h2>
+              <p>Select a phase, pick full or sectional mode, and start.</p>
+            </div>
+
+          </div>
+
+          <div className="layout">
+            <div className="cats" role="tablist">
+              <span className="ind" ref={categoryIndicatorRef} aria-hidden="true" />
+              {examCategories.map((category) => (
+                <button
+                  key={category.label}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedCategory === category.label}
+                  ref={(el) => { categoryButtonsRef.current[category.label] = el; }}
+                  className={selectedCategory === category.label ? "on" : ""}
+                  onClick={() => setSelectedCategory(category.label)}
+                >
+                  <span>{category.label}</span>
+                  <em>{getCategoryCount(category.label)}</em>
+                </button>
+              ))}
+            </div>
+
+            <div>
+              {filteredExamList.length > 0 ? (
+                <div className="grid" ref={examGridRef}>
+                  {filteredExamList.map((exam) => (
+                    <article key={exam.id} className="card" onPointerMove={handleCardMove} onPointerEnter={handleCardEnter} onPointerLeave={handleCardLeave}>
+                      <div className="top">
+                        <span className="logo">{exam.shortCode || "PD"}</span>
+                        <span className="live"><i />Active</span>
+                      </div>
+                      <span className="cat">{exam.category}</span>
+                      <h3>{exam.name}</h3>
+                      <p>{exam.description}</p>
+                      <div className="tags">{(exam.tags || []).map((t, i) => <span key={i}>{t}</span>)}</div>
+
+                      <button type="button" className="ghost" onClick={() => setSelectedExamForModal(exam)}>
+                        View papers ({exam.papers?.length || 0})
+                      </button>
+                      <Link className="solid" href={`/resgister?paperId=${encodeURIComponent(exam.papers?.[0]?.id || exam.id)}`}>
+                        <span>Start mock</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+                      </Link>
+
+                      <svg className="wave" viewBox="0 0 400 60" fill="currentColor" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0 40C80 5 160 5 240 30s120 20 160-5v35H0z" />
+                      </svg>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className="none" style={{ display: "block" }}>No exams available in this category yet.</div>
+              )}
             </div>
           </div>
         </section>
 
-        {/* TEST PAPERS */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 px-1">
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <h3 className="text-sm sm:text-base font-bold text-slate-900">
-              {currentExam?.name || "Test"} Papers
-            </h3>
-            <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 sm:px-3 py-0.5 sm:py-1 text-[9px] sm:text-[10px] font-semibold text-blue-600">
-              {loading ? "Loading..." : `${papers.length} Tests Available`}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="text-xs sm:text-sm text-slate-500 transition-colors hover:text-blue-600"
-          >
-            ✕ Clear Filter
-          </button>
-        </div>
-
-        {error ? (
-          <section
-            className="rounded-[18px] sm:rounded-[20px] border border-red-200 bg-red-50 p-4 sm:p-6 text-center"
-            role="alert"
-          >
-            <h3 className="font-bold text-red-800 text-sm sm:text-base">Could not load test papers</h3>
-            <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-red-700">{error}</p>
-            <button
-              type="button"
-              onClick={() => setRetryKey((key) => key + 1)}
-              className="mt-3 sm:mt-4 rounded-[12px] bg-red-700 px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-red-800"
-            >
-              Retry
-            </button>
-          </section>
-        ) : loading ? (
-          <section
-            className="flex min-h-[180px] sm:min-h-[220px] items-center justify-center rounded-[20px] sm:rounded-[30px] border border-slate-200 bg-white text-xs sm:text-sm text-slate-500"
-            role="status"
-          >
-            Loading papers...
-          </section>
-        ) : papers.length ? (
-          <section className="grid gap-2.5 sm:gap-3 sm:grid-cols-2">
-            {papers.map((paper) => {
-              const classificationName = currentClassification?.name || "";
-              const classificationYear = classificationName.match(/\b20\d{2}\b/)?.[0];
-              const isPreviousYearPaper =
-                paper.format === "PYQ" || /prev|previous|pyq/i.test(classificationName);
-              const sourceLabel = isPreviousYearPaper
-                ? `PYQ${paper.year || classificationYear ? `-${paper.year || classificationYear}` : ""}`
-                : classificationName;
-
-              return (
-                <article
-                  key={paper.id}
-                  className="flex flex-col justify-between rounded-[16px] sm:rounded-[18px] border border-slate-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
-                >
-                  <div>
-                    <div className="mb-2.5 flex flex-wrap items-start justify-between gap-2">
-                      <div className="flex flex-wrap gap-1.5">
-                        {[currentExam?.name, currentSubject?.name, sourceLabel]
-                          .filter(Boolean)
-                          .map((label, index) => (
-                            <span
-                              key={`${label}-${index}`}
-                              className={`rounded-md border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ${
-                                index === 1
-                                  ? "border-violet-200 bg-violet-50 text-violet-700"
-                                  : index === 2
-                                    ? "border-blue-200 bg-blue-50 text-blue-700"
-                                    : "border-slate-200 bg-slate-50 text-slate-600"
-                              }`}
-                            >
-                              {label}
-                            </span>
-                          ))}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleShare(paper)}
-                        aria-label={`Share ${paper.title}`}
-                        title="Share test"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200"
-                      >
-                        <ShareIcon />
-                      </button>
-                    </div>
-
-                    <h4 className="pr-1 text-sm font-bold leading-snug text-slate-900 sm:text-base">
-                      {paper.title}
-                    </h4>
-                    {paper.description && (
-                      <p className="mt-1.5 text-xs leading-4.5 text-slate-600 sm:text-sm sm:leading-5">
-                        {paper.description}
-                      </p>
-                    )}
-                    <p className="mt-2 text-[11px] text-slate-500">
-                      {[paper.year || classificationYear, paper.scope]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-
-                    <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-slate-100 pt-2.5">
-                      {[
-                        paper.durationMinutes && `${paper.durationMinutes} Mins`,
-                        paper.totalMarks && `${paper.totalMarks} Marks`,
-                        paper.questionCount && `${paper.questionCount} Qs`,
-                      ]
-                        .filter(Boolean)
-                        .map((detail) => (
-                          <span
-                            key={detail}
-                            className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-semibold text-slate-600"
-                          >
-                            {detail}
-                          </span>
-                        ))}
-                    </div>
-                    {shareFeedback.paperId === paper.id && shareFeedback.message && (
-                      <p
-                        className={`mt-2 text-xs ${
-                          shareFeedback.message.startsWith("Could not")
-                            ? "text-red-600"
-                            : "text-emerald-700"
-                        }`}
-                        role="status"
-                      >
-                        {shareFeedback.message}
-                      </p>
-                    )}
-                  </div>
-
-                  {(paper.testUrl || paper.fileUrl) && (
-                    <div className="mt-3.5 flex flex-wrap gap-2">
-                      {paper.testUrl && (
-                        <a
-                          href={`/resgister?paperId=${encodeURIComponent(paper.id)}`}
-                          className="flex-1 rounded-[10px] bg-indigo-600 px-3.5 py-2 text-center text-xs font-semibold text-white transition-colors hover:bg-indigo-700 sm:flex-initial sm:text-sm"
-                        >
-                          Open test
-                        </a>
-                      )}
-                      {paper.fileUrl && (
-                        <a
-                          href={paper.fileUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex-1 rounded-[10px] border border-slate-300 px-3.5 py-2 text-center text-xs font-semibold text-slate-700 transition-colors hover:border-blue-400 hover:text-blue-700 sm:flex-initial sm:text-sm"
-                        >
-                          View paper
-                        </a>
-                      )}
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </section>
-        ) : (
-          <section className="flex min-h-[260px] sm:min-h-[335px] flex-col items-center justify-center rounded-[20px] sm:rounded-[30px] border border-slate-200 bg-white px-4 sm:px-5 py-8 sm:py-10 text-center">
-            <div className="mb-3 sm:mb-4 flex h-12 w-12 sm:h-[60px] sm:w-[60px] items-center justify-center rounded-full bg-slate-100 text-slate-400">
-              <DocumentIcon />
+        {/* 4. WHY CHOOSE */}
+        <section id="why" className="home-section">
+          <div className="sh">
+            <div>
+              <h2>Why choose Pahal Design?</h2>
+              <p>Exam-style tests, instant scoring and clear insight into what to fix next.</p>
             </div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-900">
-              No test papers found for {currentExam?.name || "this selection"}
-            </h3>
-            <p className="mt-2.5 sm:mt-4 max-w-[470px] text-xs sm:text-sm leading-4.5 sm:leading-5 text-slate-500">
-              There are currently no published papers matching{" "}
-              <span className="font-medium text-slate-400">
-                &quot;{searchQuery || currentSubject?.name || currentExam?.name || "your selection"}&quot;
-              </span>{" "}
-              with the current filters.
-            </p>
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="mt-3.5 sm:mt-4 cursor-pointer rounded-[12px] sm:rounded-[15px] bg-blue-600 px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-white shadow-sm transition-colors hover:bg-blue-700"
-            >
-              Reset Filters
-            </button>
-          </section>
-        )}
-      </div>
-    </ContentWrapper>
+          </div>
+          <div className="feat">
+            {featureList.map((feature, featureIndex) => (
+              <div key={featureIndex} className="f" style={{ "--c": feature.color }}>
+                <div className="ic">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={feature.path} /></svg>
+                </div>
+                <h3>{feature.title}</h3>
+                <p>{feature.desc}</p>
+                <em>{feature.pill}</em>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 5. testimonials (sample content: swap for real student reviews) */}
+        <section id="reviews" className="home-section">
+          <div className="sh">
+            <div>
+              <h2>Students on Pahal Design</h2>
+              <p>What aspirants say after practising for design and architecture entrances.</p>
+            </div>
+          </div>
+          <div className="tm-grid">
+            {studentTestimonials.map((t, i) => (
+              <figure key={i} className="tcard" style={{ "--c": t.color }}>
+                <svg className="qi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 6C4.9 7.4 3.5 9.7 3.5 12.6V18h6v-6H6.3c.1-1.6.9-2.8 2.4-3.6zm9.5 0c-2.3 1.4-3.7 3.7-3.7 6.6V18h6v-6h-3.2c.1-1.6.9-2.8 2.4-3.6z" /></svg>
+                <div className="stars" role="img" aria-label={`${t.stars} out of 5 stars`}>
+                  {[0, 1, 2, 3, 4].map((s) => (
+                    <svg key={s} viewBox="0 0 24 24" fill={s < t.stars ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></svg>
+                  ))}
+                </div>
+                <blockquote><p>{t.text}</p></blockquote>
+                <figcaption className="who">
+                  <span className="av">{t.name.split(" ")[0][0]}{t.name.split(" ").slice(-1)[0][0]}</span>
+                  <span><b>{t.name}</b><small>{t.meta}</small></span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        {/* 6. FAQ: same width as the other sections, hover opens one and closes the rest */}
+        <section className="faq home-section" id="faq">
+          <div className="faq-grid" style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+            <div className="faq-side">
+              <h2>Frequently asked questions</h2>
+            </div>
+            <div className="faq-list">
+              {faqItems.map((item, idx) => {
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <div key={idx} className={`qa ${isOpen ? "o" : ""}`} onPointerEnter={faqEnter(idx)} onPointerLeave={faqLeave}>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
+                      onFocus={(e) => e.currentTarget.matches(":focus-visible") && setOpenFaqIndex(idx)}
+                    >
+                      <span>{item.q}</span>
+                      <span className="pm" aria-hidden="true">{isOpen ? "−" : "+"}</span>
+                    </button>
+                    <div className="a"><p>{item.a}</p></div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 7. CTA BAND */}
+        <section className="home-section">
+          <div className="band">
+            <div>
+              <span className="pill" style={{ color: "var(--bt)", borderColor: "var(--hov)", background: "var(--card)" }}>Free online exam practice</span>
+              <h2>Practise exam-level mocks for NIFT, NID, UCEED and more</h2>
+              <p>Free CBT-style mock tests, sectional practice, previous year papers and detailed performance reports.</p>
+              <div className="cta">
+                <a className="btn p" href="#exams" onClick={goExams}>Start free practice</a>
+                <a className="btn g" href="#exams" onClick={goExams}>View all test series</a>
+              </div>
+            </div>
+            <div className="mini">
+              <div><CountUp to={14} suffix="+" />Active exams</div>
+              <div><b>CBT</b>Exam interface</div>
+              <div><CountUp to={100} suffix="%" />Real pattern</div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* 8. VIEW PAPERS MODAL */}
+      {selectedExamForModal && (
+        <div className="modal-overlay" onClick={() => setSelectedExamForModal(null)}>
+          <div className="modal-dialog" role="dialog" aria-modal="true" aria-label={`${selectedExamForModal.name} papers`} onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <span className="cat" style={{ margin: "0 0 6px 0" }}>{selectedExamForModal.category}</span>
+                <h3>{selectedExamForModal.name}</h3>
+                <p style={{ color: "var(--mut)", fontSize: "0.85rem", marginTop: "4px" }}>
+                  Available Mock Tests &amp; Practice Papers ({selectedExamForModal.papers?.length || 0})
+                </p>
+              </div>
+              <button type="button" className="modal-close" onClick={() => setSelectedExamForModal(null)} aria-label="Close modal">
+                <X size={18} />
+              </button>
+            </div>
+
+            <div>
+              {selectedExamForModal.papers && selectedExamForModal.papers.length > 0 ? (
+                selectedExamForModal.papers.map((paper) => (
+                  <div key={paper.id} className="paper-item">
+                    <div>
+                      <h4>{paper.title}</h4>
+                      <div className="paper-meta">
+                        <span className="paper-badge">{paper.format}</span>
+                        <span className="paper-badge">{paper.duration}</span>
+                        <span className="paper-badge">{paper.marks}</span>
+                        <span className="paper-badge">{paper.questions}</span>
+                      </div>
+                    </div>
+                    <Link href={`/resgister?paperId=${encodeURIComponent(paper.id)}`} className="btn p" style={{ padding: "8px 16px", fontSize: "0.85rem" }} onClick={() => setSelectedExamForModal(null)}>
+                      <span>Start Paper</span>
+                      <ArrowRight size={14} />
+                    </Link>
+                  </div>
+                ))
+              ) : (
+                <p style={{ color: "var(--mut)", padding: "20px 0" }}>No papers available currently for this exam.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

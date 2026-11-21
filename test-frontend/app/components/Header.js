@@ -1,23 +1,19 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
 import {
-  House,
-  CircleHelp,
-  BookOpen,
-  MonitorPlay,
-  Phone,
-  ChevronDown,
-  ChevronRight,
+  Menu,
+  X,
   FileText,
   Lock,
   Sparkles,
-  Menu,
-  X,
   User,
+  Phone,
+  MonitorPlay,
+  ArrowRight,
 } from "lucide-react";
 import Link from "next/link";
+import ThemeToggle from "./ThemeToggle";
 import LoginPage from "../LoginPage/page";
 
 const apiBaseUrl = (
@@ -78,6 +74,25 @@ function Header() {
   };
   const closeLogin = () => setIsLoginOpen(false);
 
+  const moveDashboardButton = (event) => {
+    if (
+      event.pointerType === "touch" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const button = event.currentTarget;
+    const bounds = button.getBoundingClientRect();
+    const x = Math.max(-8, Math.min(8, (event.clientX - (bounds.left + bounds.width / 2)) * 0.12));
+    const y = Math.max(-6, Math.min(6, (event.clientY - (bounds.top + bounds.height / 2)) * 0.12));
+    button.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  };
+
+  const resetDashboardButton = (event) => {
+    event.currentTarget.style.transform = "";
+  };
+
   // Lock body scroll when mobile menu is open
   useEffect(() => {
     if (isMobileMenuOpen) {
@@ -103,84 +118,85 @@ function Header() {
 
   return (
     <>
-      <nav className="fixed left-0 right-0 top-0 z-50 w-full border-b border-gray-200 bg-white shadow-sm">
-        <div className="mx-auto w-full max-w-[1340px] px-3 sm:px-4">
-          <div className="flex h-16 items-center justify-between xl:justify-center xl:gap-3">
+      <div className="site-promo overflow-hidden bg-gradient-to-r from-red-700 via-red-500 to-rose-700 text-white shadow-lg  ">
+        <div className="site-promo-inner flex justify-between">
+          <div className="site-promo-copy">
+            <h2 className="tracking-tight">Your Competition Is Practising. Are You?</h2>
+            
+          </div>
+          <Link className="site-promo-cta transition hover:-translate-y-0.5 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 w-45 focus-visible:outline-offset-2 focus-visible:outline-white" href="/mock-test">
+            PRACTICE NOW <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
 
-            {/* Logo */}
-            <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3">
-              <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl border-2 border-gray-200 p-1">
-                <div className="flex h-full w-full items-center justify-center rounded-lg bg-blue-700 text-lg sm:text-xl font-bold text-white">
-                  PD
-                </div>
+      <nav className="site-nav fixed left-0 right-0 z-50 w-full border-b border-white/40 bg-gradient-to-b from-white/25 via-white/30 to-white/35 shadow-[0_4px_20px_rgba(15,23,42,0.06)] backdrop-blur-lg backdrop-saturate-110 transition-all duration-300">
+        <div className="mx-auto w-full max-w-[1520px] px-4 sm:px-6 lg:px-10">
+          <div className="grid h-[72px] grid-cols-[1fr_auto_1fr] items-center">
+
+            {/* Left: Brand Logo */}
+            <Link href="/" className="flex shrink-0 items-center gap-3 no-underline group">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600 text-lg font-black text-white shadow-sm transition-transform group-hover:scale-105">
+                PD
               </div>
 
-              <div className="leading-tight">
-                <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 underline decoration-4 decoration-blue-600 underline-offset-4">
+              <div className="flex flex-col leading-tight">
+                <span className="text-[17px] font-bold text-slate-900 tracking-tight">
                   Pahal Design
-                </h1>
 
-                <p className="whitespace-nowrap text-[11px] sm:text-xs font-bold tracking-wide text-slate-500">
+                </span>
+                <span className=" h-[2px] w-full rounded-full bg-blue-600"></span>
+                <span className="text-[12px] font-bold text-slate-500 tracking-normal">
                   Online Test Series
-                </p>
+                </span>
               </div>
             </Link>
 
-            {/* Desktop Navigation (Laptop / Big Screen: Exact written values preserved) */}
-            <div className="hidden xl:flex items-center gap-2 text-sm font-medium text-slate-600">
+            {/* Desktop Navigation (Matching Screenshot) */}
+            <div className="hidden lg:col-start-2 lg:flex items-center justify-center gap-5 xl:gap-8 text-[15px] font-medium text-slate-600 font-semibold">
 
               {/* Home */}
               <Link
                 href="/"
-                className="flex items-center gap-2 px-3 py-4 hover:text-blue-600"
+                className="transition-colors hover:text-blue-600 py-2"
               >
-                <House size={17} />
-                <span>Home</span>
+                Home
               </Link>
 
               {/* About */}
               <Link
                 href="/about"
-                className="flex items-center gap-2 px-3 py-4 hover:text-blue-600"
+                className="transition-colors hover:text-blue-600 py-2"
               >
-                <CircleHelp size={17} />
-                <span>About</span>
+                About
               </Link>
 
-              {/* Mock Tests */}
+              {/* Mock Tests (With Dropdown) */}
               <div className="group relative">
-                <button
-                  type="button"
-                  className="flex items-center gap-3 rounded-lg px-4 py-3 hover:bg-blue-50 hover:text-blue-600"
+                <Link
+                  href="/mock-test"
+                  className="flex items-center py-5 transition-colors hover:text-blue-600 relative "
                 >
-                  <FileText size={17} />
-                  <span className="text-center leading-6">
-                    Mock
-                    Tests
-                  </span>
-                  <ChevronDown
-                    size={13}
-                    className="transition-transform group-hover:rotate-180"
-                  />
-                </button>
+                  Mock Tests
+                </Link>
 
-                <div className="absolute left-0 top-full z-50 hidden w-[260px] overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-xl group-hover:block">
+                <div className="absolute left-1/2 -translate-x-1/2 top-full z-50 hidden w-[270px] overflow-hidden rounded-2xl border border-slate-100 bg-white p-2 shadow-xl shadow-slate-200/50 group-hover:block">
                   <Link
-                    href="/"
-                    className="flex items-center justify-between border-b border-slate-100 px-5 py-2 font-bold text-slate-800 hover:bg-blue-50"
+                    href="/mock-test"
+                    className="flex items-center justify-between rounded-xl px-3 py-2 text-[13px] font-bold text-slate-800 hover:bg-blue-50"
                   >
-                    <span className="flex items-center gap-3">
-                      <FileText size={13} className="text-blue-600" />
-                      <span className="text-xs">All Mock Tests</span>
+                    <span className="flex items-center gap-2">
+                      <FileText size={14} className="text-blue-600" />
+                      <span>All Mock Tests</span>
                     </span>
-
-                    <span className="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600">
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">
                       {totalTestsCount || 437}
                     </span>
                   </Link>
 
-                  <p className="px-5 pt-2 text-xs font-bold tracking-wide text-slate-400">
-                    EXAM CATEGORIES
+                  <div className="my-1 border-t border-slate-100" />
+                  <p className="px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-slate-400">
+                    Exam Categories
                   </p>
 
                   {(dbExams.length > 0
@@ -211,174 +227,145 @@ function Header() {
                   ).map((item) => (
                     <Link
                       key={item.name}
-                      href={`/?exam=${encodeURIComponent(item.examName)}`}
-                      className="flex items-center justify-between border-b border-slate-100 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600"
+                      href={`/mock-test?exam=${encodeURIComponent(item.examName)}`}
+                      className="flex items-center justify-between rounded-lg px-3 py-1.5 text-[14px] font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600"
                     >
                       <span>{item.name}</span>
-                      <span className="rounded-full border border-blue-500 px-2 py-0.5 text-xs font-bold text-blue-600">
+                      <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-600">
                         {item.count}
                       </span>
                     </Link>
                   ))}
 
+                  <div className="my-1 border-t border-slate-100" />
                   <a
-                    href="#previous-year-papers"
-                    className="flex items-center gap-3 px-5 py-2 font-bold text-amber-700 hover:bg-amber-50"
+                    href="/mock-test#previous-year-papers"
+                    className="flex items-center justify-between rounded-lg px-3 py-1.5 text-[13px] font-bold text-amber-700 hover:bg-amber-50"
                   >
-                    <span className="text-lg">✧</span>
-                    <span className="flex-1 whitespace-nowrap text-xs">
-                      Prev. Year Paper (PYQ)
-                    </span>
-                    <span className="rounded-full bg-amber-100 px-3 py-1 text-xs">
+                    <span>Prev. Year Paper (PYQ)</span>
+                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px]">
                       PYQ
                     </span>
                   </a>
                 </div>
               </div>
 
-              {/* Study Resources */}
+              {/* Study Resources (With Dropdown) */}
               <div className="group relative">
-                <button
-                  type="button"
-                  className="flex items-center gap-3 px-3 py-4 hover:text-blue-600"
+                <Link
+                  href="/student-dashboard/free-resources"
+                  className="flex items-center py-5 transition-colors hover:text-blue-600"
                 >
-                  <BookOpen size={17} />
-                  <span className="text-center leading-6">
-                    Study
-                    Resources
-                  </span>
-                  <ChevronDown
-                    size={13}
-                    className="transition-transform group-hover:rotate-180"
-                  />
-                </button>
+                  Study Resources
+                </Link>
 
-                <div className="absolute left-0 top-full z-50 hidden w-[260px] overflow-hidden rounded-[20px] border border-slate-200 bg-white shadow-xl group-hover:block">
-
-                  {/* Paid Membership:*/}
+                <div className="absolute left-1/2 -translate-x-1/2 top-full z-50 hidden w-[260px] overflow-hidden rounded-2xl border border-slate-100 bg-white p-2 shadow-xl shadow-slate-200/50 group-hover:block">
                   <button
                     type="button"
                     onClick={openLogin}
-                    className="flex w-full items-center gap-3 border-b border-slate-100 px-5 py-3 text-left font-bold text-slate-800 hover:bg-blue-50"
+                    className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left hover:bg-blue-50"
                   >
-                    <span className="shrink-0 rounded-md bg-blue-50 p-2 text-blue-400">
+                    <span className="shrink-0 rounded-lg bg-blue-50 p-2 text-blue-500">
                       <Lock size={14} />
                     </span>
-
-                    <span className="min-w-0 text-sm font-medium">
-                      <span className="block whitespace-nowrap">
+                    <div>
+                      <span className="block text-[14px] font-bold text-slate-800">
                         Paid Membership
                       </span>
-                      <span className="block text-xs text-slate-400">
+                      <span className="block text-[12px] text-slate-400">
                         Premium Notes &amp; solved guides
                       </span>
-                    </span>
+                    </div>
                   </button>
 
-                  {/* Study Material */}
                   <button
                     type="button"
                     onClick={openLogin}
-                    className="flex w-full items-center gap-3 border-b border-slate-100 px-5 py-3 text-left font-bold text-slate-800 hover:bg-blue-50"
+                    className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left hover:bg-amber-50/60"
                   >
-                    <span className="shrink-0 rounded-md bg-amber-50 p-2 text-amber-400">
-                      <Sparkles size={13} />
+                    <span className="shrink-0 rounded-lg bg-amber-50 p-2 text-amber-500">
+                      <Sparkles size={14} />
                     </span>
-
-                    <span className="min-w-0 text-sm font-medium">
-                      <span className="block whitespace-nowrap">
+                    <div>
+                      <span className="block text-[14px] font-bold text-slate-800">
                         Study Material
                       </span>
-                      <span className="block text-xs text-slate-400">
+                      <span className="block text-[12px] text-slate-400">
                         Open Access Seats &amp; Syllabus
                       </span>
-                    </span>
+                    </div>
                   </button>
                 </div>
               </div>
 
-              {/* Online Classes: opens login */}
+              {/* Online Classes */}
               <button
                 type="button"
                 onClick={openLogin}
-                className="flex items-center gap-3 px-3 py-4 hover:text-blue-600"
+                className="transition-colors hover:text-blue-600 py-2 cursor-pointer"
               >
-                <MonitorPlay size={17} />
-                <span className="text-center leading-6">
-                  Online
-                  Classes
-                </span>
+                Online Classes
               </button>
 
               {/* Contact */}
               <Link
                 href="/contact"
-                className="flex items-center gap-2 px-3 py-4 hover:text-blue-600"
+                className="transition-colors hover:text-blue-600 py-2"
               >
-                <Phone size={17} />
-                <span>Contact</span>
+                Contact
               </Link>
 
-              {/* If user is logged in, show Student Dashboard button; otherwise show Sign In & Create Account */}
+            </div>
+
+            {/* Right: Theme Toggle + Student / Guest Actions */}
+            <div className="hidden lg:col-start-3 lg:flex items-center justify-end gap-3">
               {isLoggedIn ? (
-                <Link
-                  href="/student-dashboard"
-                  className="ml-2 flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-4 text-center text-xs font-bold text-white shadow-sm transition hover:bg-blue-700"
-                >
-                  <User size={16} />
-                  <span>Student Dashboard</span>
-                </Link>
+                <>
+                  <ThemeToggle />
+                  <Link
+                    href="/student-dashboard"
+                    onPointerMove={moveDashboardButton}
+                    onPointerLeave={resetDashboardButton}
+                    onPointerCancel={resetDashboardButton}
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-2xl bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 will-change-transform"
+                  >
+                    <User size={18} />
+                    <span>Dashboard ({studentName || "Student"})</span>
+                  </Link>
+                </>
               ) : (
                 <>
-                  {/* Sign In: opens login */}
                   <button
                     type="button"
                     onClick={openLogin}
-                    className="px-3 py-3 text-center hover:text-blue-600 hover:cursor-pointer"
+                    className="whitespace-nowrap py-2 font-medium text-slate-700 transition-colors hover:text-blue-600 cursor-pointer"
                   >
                     Sign In
                   </button>
-
-                  {/* Create Account: opens login */}
+                  <ThemeToggle />
                   <button
                     type="button"
                     onClick={openLogin}
-                    className="ml-1 flex h-14 shrink-0 items-center justify-center rounded-xl bg-blue-600 px-5 text-center font-bold leading-6 text-white shadow-sm transition-colors hover:bg-blue-700 hover:cursor-pointer"
+                    className="inline-flex items-center justify-center whitespace-nowrap rounded-2xl bg-blue-600 px-5 py-2.5 text-[14px] font-semibold text-white shadow-sm shadow-blue-600/30 transition-all hover:bg-blue-700 hover:shadow-md cursor-pointer"
                   >
-                    <span>Create Account</span>
+                    Create Account
                   </button>
                 </>
               )}
             </div>
 
-            {/* Mobile & Tablet Controls (< xl) */}
-            <div className="flex items-center gap-2 xl:hidden">
-              {isLoggedIn ? (
-                <Link
-                  href="/student-dashboard"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700"
-                >
-                  <User size={14} />
-                  <span>Dashboard</span>
-                </Link>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={openLogin}
-                    className="hidden sm:inline-flex items-center rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-blue-600 hover:cursor-pointer"
-                  >
-                    Sign In
-                  </button>
+            {/* Mobile / Tablet Controls (< lg) */}
+            <div className="col-start-3 flex items-center justify-self-end gap-3 lg:hidden">
+              <ThemeToggle />
 
-                  <button
-                    type="button"
-                    onClick={openLogin}
-                    className="hidden sm:inline-flex items-center rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700"
-                  >
-                    Create Account
-                  </button>
-                </>
+              {!isLoggedIn && (
+                <button
+                  type="button"
+                  onClick={openLogin}
+                  className="hidden sm:inline-flex items-center rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700"
+                >
+                  Create Account
+                </button>
               )}
 
               {/* Hamburger Button */}
@@ -387,9 +374,9 @@ function Header() {
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
                 aria-expanded={isMobileMenuOpen}
-                className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none"
               >
-                {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+                {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
             </div>
 
@@ -397,242 +384,99 @@ function Header() {
         </div>
       </nav>
 
-      {/* Mobile & Tablet Drawer Backdrop */}
+      {/* Mobile Drawer Backdrop */}
       {isMobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm transition-opacity xl:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm transition-opacity lg:hidden"
           onClick={() => setIsMobileMenuOpen(false)}
           aria-hidden="true"
         />
       )}
 
-      {/* Mobile & Tablet Slide-out Drawer */}
+      {/* Mobile Drawer */}
       <div
-        className={`fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-[340px] sm:max-w-[380px] flex-col bg-white shadow-2xl transition-transform duration-300 ease-in-out xl:hidden ${isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
+        className={`site-drawer fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-[340px] flex-col bg-white shadow-2xl transition-transform duration-300 ease-in-out lg:hidden ${isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
           }`}
       >
-        {/* Drawer Header */}
-        <div className="flex h-16 items-center justify-between border-b border-slate-100 px-5">
+        <div className="flex h-[72px] items-center justify-between border-b border-slate-100 px-5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-700 text-sm font-bold text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-sm font-black text-white">
               PD
             </div>
-            <div>
-              <span className="block text-sm font-extrabold text-slate-900">Pahal Design</span>
-              <span className="block text-[10px] font-bold text-slate-400">Online Test Series</span>
-            </div>
+            <span className="font-bold text-slate-900">Pahal Design</span>
           </div>
 
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(false)}
-            aria-label="Close menu"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
           >
             <X size={20} />
           </button>
         </div>
 
-        {/* Drawer Navigation Links */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1">
-          {/* Home */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-1 text-sm font-medium">
           <Link
             href="/"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition"
+            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition"
           >
-            <House size={18} className="text-slate-400" />
-            <span>Home</span>
+            Home
           </Link>
 
-          {/* About */}
           <Link
             href="/about"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition"
+            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition"
           >
-            <CircleHelp size={18} className="text-slate-400" />
-            <span>About</span>
+            About
           </Link>
 
-          {/* Mock Tests Accordion */}
-          <div>
-            <button
-              type="button"
-              onClick={() => setMobileMockTestsOpen(!mobileMockTestsOpen)}
-              className="flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition"
-            >
-              <span className="flex items-center gap-3">
-                <FileText size={18} className="text-slate-400" />
-                <span>Mock Tests</span>
-              </span>
-              <ChevronRight
-                size={16}
-                className={`text-slate-400 transition-transform duration-200 ${mobileMockTestsOpen ? "rotate-90" : ""
-                  }`}
-              />
-            </button>
+          <Link
+            href="/mock-test"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="flex items-center justify-between rounded-xl px-4 py-3 text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition"
+          >
+            <span>Mock Tests</span>
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+              {totalTestsCount || 437}
+            </span>
+          </Link>
 
-            {mobileMockTestsOpen && (
-              <div className="my-1 space-y-1 rounded-xl bg-slate-50 p-2 text-xs">
-                <Link
-                  href="/"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center justify-between rounded-lg px-3 py-2 font-bold text-slate-800 hover:bg-white hover:text-blue-600"
-                >
-                  <span className="flex items-center gap-2">
-                    <FileText size={13} className="text-blue-600" />
-                    <span>All Mock Tests</span>
-                  </span>
-                  <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600">
-                    {totalTestsCount || 437}
-                  </span>
-                </Link>
+          <Link
+            href="/student-dashboard/free-resources"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition"
+          >
+            Study Resources
+          </Link>
 
-                <p className="px-3 pt-2 text-[10px] font-bold tracking-wide text-slate-400">
-                  EXAM CATEGORIES
-                </p>
-
-                {(dbExams.length > 0
-                  ? dbExams.map((e) => ({
-                    name: `${e.name} Mocks`,
-                    examName: e.name,
-                    count:
-                      (e.subjects || []).reduce(
-                        (sAcc, sub) =>
-                          sAcc +
-                          (sub.classifications || []).reduce(
-                            (cAcc, cl) =>
-                              cAcc +
-                              (cl.papers?.length > 0 ? cl.papers.length : (cl.count || 0)),
-                            0
-                          ),
-                        0
-                      ) || e.count || 0,
-                  }))
-                  : [
-                    { name: "CEED Mocks", examName: "CEED", count: 9 },
-                    { name: "CUET UG Mocks", examName: "CUET UG", count: 356 },
-                    { name: "GK & Current Affairs Mocks", examName: "GK & Current Affairs", count: 43 },
-                    { name: "NID Mocks", examName: "NID", count: 2 },
-                    { name: "NIFT Mocks", examName: "NIFT", count: 14 },
-                    { name: "UCEED Mocks", examName: "UCEED", count: 13 },
-                  ]
-                ).map((item) => (
-                  <Link
-                    key={item.name}
-                    href={`/?exam=${encodeURIComponent(item.examName)}`}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex items-center justify-between rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-white hover:text-blue-600"
-                  >
-                    <span>{item.name}</span>
-                    <span className="rounded-full border border-blue-500 px-1.5 py-0.2 text-[10px] font-bold text-blue-600">
-                      {item.count}
-                    </span>
-                  </Link>
-                ))}
-
-                <a
-                  href="#previous-year-papers"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center justify-between rounded-lg px-3 py-2 font-bold text-amber-700 hover:bg-amber-100/60"
-                >
-                  <span>Prev. Year Paper (PYQ)</span>
-                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px]">
-                    PYQ
-                  </span>
-                </a>
-              </div>
-            )}
-          </div>
-
-          {/* Study Resources Accordion */}
-          <div>
-            <button
-              type="button"
-              onClick={() => setMobileResourcesOpen(!mobileResourcesOpen)}
-              className="flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition"
-            >
-              <span className="flex items-center gap-3">
-                <BookOpen size={18} className="text-slate-400" />
-                <span>Study Resources</span>
-              </span>
-              <ChevronRight
-                size={16}
-                className={`text-slate-400 transition-transform duration-200 ${mobileResourcesOpen ? "rotate-90" : ""
-                  }`}
-              />
-            </button>
-
-            {mobileResourcesOpen && (
-              <div className="my-1 space-y-1 rounded-xl bg-slate-50 p-2">
-                <button
-                  type="button"
-                  onClick={openLogin}
-                  className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left hover:bg-white"
-                >
-                  <span className="rounded-md bg-blue-50 p-2 text-blue-500">
-                    <Lock size={14} />
-                  </span>
-                  <div>
-                    <span className="block text-xs font-bold text-slate-800">
-                      Paid Membership
-                    </span>
-                    <span className="block text-[11px] text-slate-400">
-                      Premium Notes &amp; solved guides
-                    </span>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={openLogin}
-                  className="flex w-full items-center gap-3 rounded-lg p-2.5 text-left hover:bg-white"
-                >
-                  <span className="rounded-md bg-amber-50 p-2 text-amber-500">
-                    <Sparkles size={14} />
-                  </span>
-                  <div>
-                    <span className="block text-xs font-bold text-slate-800">
-                      Study Material
-                    </span>
-                    <span className="block text-[11px] text-slate-400">
-                      Open Access Seats &amp; Syllabus
-                    </span>
-                  </div>
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Online Classes */}
           <button
             type="button"
             onClick={openLogin}
-            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition"
+            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition text-left"
           >
-            <MonitorPlay size={18} className="text-slate-400" />
-            <span>Online Classes</span>
+            Online Classes
           </button>
 
-          {/* Contact */}
           <Link
             href="/contact"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition"
+            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition"
           >
-            <Phone size={18} className="text-slate-400" />
-            <span>Contact</span>
+            Contact
           </Link>
         </div>
 
-        {/* Drawer Footer Actions */}
         <div className="border-t border-slate-100 p-4 space-y-3 bg-slate-50/70">
           {isLoggedIn ? (
             <Link
               href="/student-dashboard"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700"
+              onPointerMove={moveDashboardButton}
+              onPointerLeave={resetDashboardButton}
+              onPointerCancel={resetDashboardButton}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 will-change-transform"
             >
               <User size={16} />
               <span>Go to Student Dashboard</span>
@@ -669,7 +513,7 @@ function Header() {
         </div>
       </div>
 
-      {/* Login popup */}
+      {/* Login Modal */}
       <LoginPage
         isOpen={isLoginOpen}
         onClose={closeLogin}
