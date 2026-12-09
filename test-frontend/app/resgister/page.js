@@ -1,31 +1,88 @@
 
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import {
+  registerStudent,
+  fetchPublicTestCatalog,
+  selectTestAndAutoAdmit,
+  redirectToStudentPortal,
+} from "../../lib/lmsApi";
 
 export default function Login() {
-  const router = useRouter();
-
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [batch, setBatch] = useState("");
-  const [exam, setExam] = useState("");
+  const [selectedTestId, setSelectedTestId] = useState("");
+  const [availableTests, setAvailableTests] = useState([]);
+  const [loadingTests, setLoadingTests] = useState(true);
   const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [registeredInfo, setRegisteredInfo] = useState(null);
 
-  function handleLogin(event) {
+  useEffect(() => {
+    const paramPaperId =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("paperId") || ""
+        : "";
+    if (paramPaperId) {
+      setSelectedTestId(String(paramPaperId));
+    }
+
+    let active = true;
+    fetchPublicTestCatalog()
+      .then((res) => {
+        if (!active) return;
+        const list = Array.isArray(res?.tests) ? res.tests : [];
+        setAvailableTests(list);
+        if (!paramPaperId && list.length === 1) {
+          setSelectedTestId(String(list[0].id));
+        }
+      })
+      .catch(() => {
+        if (active) setAvailableTests([]);
+      })
+      .finally(() => {
+        if (active) setLoadingTests(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const selectedTestObj = availableTests.find((t) => String(t.id) === String(selectedTestId)) || null;
+
+  async function handleLogin(event) {
     event.preventDefault();
+    setErrorMsg("");
+    if (!selectedTestId) {
+      setErrorMsg("Please select a test from the list.");
+      return;
+    }
+    setSubmitting(true);
 
-    const paperId = new URLSearchParams(
-      window.location.search
-    ).get("paperId");
+    try {
+      const regRes = await registerStudent({
+        name: username,
+        email,
+        contact: phone,
+        password,
+      });
 
-    const nextPage = paperId
-      ? `/instruction?paperId=${encodeURIComponent(paperId)}`
-      : "/instruction";
+      const admitRes = await selectTestAndAutoAdmit(selectedTestId);
 
-    router.push(nextPage);
+      setRegisteredInfo({
+        student: regRes.student,
+        admission: admitRes.admission,
+        test: admitRes.test || selectedTestObj,
+      });
+    } catch (err) {
+      setErrorMsg(err.message || "Registration failed. Please verify your details.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const inputClass =
@@ -50,7 +107,46 @@ export default function Login() {
           Hey Learner
         </h1>
 
+        {registeredInfo ? (
+          <div className="space-y-4">
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+              <p className="font-bold text-base">Registration &amp; Enrollment Successful!</p>
+              <p className="mt-1">
+                Welcome, <strong>{registeredInfo.student?.name}</strong> (Student ID:{" "}
+                <strong>{registeredInfo.student?.student_id}</strong>)
+              </p>
+              <p className="mt-1 text-xs text-emerald-800">
+                Course: <strong>{registeredInfo.admission?.course || registeredInfo.test?.course_name}</strong>
+                {" • "}
+                Batch: <strong>{registeredInfo.admission?.batch_name || registeredInfo.test?.batch_name || "Default 2026"}</strong>
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => redirectToStudentPortal()}
+              className="h-12 w-full cursor-pointer rounded bg-[#2d5975] text-base font-bold text-white shadow-md transition hover:bg-[#21465f]"
+            >
+              Go to Student Panel Dashboard →
+            </button>
+
+            {selectedTestId && (
+              <button
+                type="button"
+                onClick={() => redirectToStudentPortal(selectedTestId)}
+                className="h-11 w-full cursor-pointer rounded border border-slate-300 bg-white text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                Open Selected Test Directly
+              </button>
+            )}
+          </div>
+        ) : (
         <form onSubmit={handleLogin}>
+          {errorMsg && (
+            <div className="mb-4 rounded border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">
+              {errorMsg}
+            </div>
+          )}
 
           {/* Username */}
           <div className="mb-5">
@@ -105,72 +201,74 @@ export default function Login() {
             />
           </div>
 
-          {/* Exam */}
+          {/* Select Admin-Uploaded Test */}
           <div className="mb-5">
-            <label htmlFor="exam" className={labelClass}>
-              Select Exam
+            <label htmlFor="testSelect" className={labelClass}>
+              Select Test
             </label>
             <select
-              id="exam"
-              value={exam}
-              onChange={(e) => setExam(e.target.value)}
+              id="testSelect"
+              value={selectedTestId}
+              onChange={(e) => setSelectedTestId(e.target.value)}
               required
+              disabled={loadingTests}
               className={inputClass}
             >
-              <option value="">Select your exam</option>
-              <option value="NIFT">NIFT</option>
-              <option value="NIT">NIT</option>
-              <option value="FEED">FEED</option>
-              <option value="NEED">NEED</option>
+              <option value="">
+                {loadingTests ? "Loading available tests..." : "Select a test"}
+              </option>
+              {availableTests.map((t) => (
+                <option key={t.id} value={String(t.id)}>
+                  {t.title} — {t.course_name}
+                  {t.batch_name ? ` (${t.batch_name})` : ""}
+                </option>
+              ))}
             </select>
-          </div>
-
-          {/* Batch */}
-          <div className="mb-5">
-            <label htmlFor="batch" className={labelClass}>
-              Test Exam Batch
-            </label>
-            <input
-              id="batch"
-              type="text"
-              placeholder="Enter your batch (e.g. 2026-27)"
-              value={batch}
-              onChange={(e) => setBatch(e.target.value)}
-              required
-              className={inputClass}
-            />
+            {selectedTestObj && (
+              <p className="mt-1.5 text-xs font-medium text-blue-700">
+                Course: <strong>{selectedTestObj.course_name}</strong>
+                {" • "}
+                Batch: <strong>{selectedTestObj.batch_name || `${selectedTestObj.course_name} 2026`}</strong>
+              </p>
+            )}
           </div>
 
           {/* Password */}
-          <div className="mb-8">
+          <div className="mb-6">
             <label htmlFor="password" className={labelClass}>
               Password
             </label>
             <input
               id="password"
               type="password"
-              placeholder="Enter password"
+              placeholder="Create a password (min 6 characters)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
+              autoComplete="new-password"
+              minLength={6}
               required
               className={inputClass}
             />
           </div>
 
-          {/* Login Button */}
+      
+
+    
+          {/* Register Button */}
           <button
             type="submit"
-            className="h-14 w-full rounded bg-[#2d5975] text-base font-bold text-white shadow-md transition hover:bg-[#21465f] active:scale-[0.99]"
+            disabled={submitting}
+            className="h-14 w-full rounded bg-[#2d5975] text-base font-bold text-white shadow-md transition hover:bg-[#21465f] active:scale-[0.99] disabled:opacity-60"
           >
-            LOGIN
+            {submitting ? "CREATING ACCOUNT..." : "REGISTER & LAUNCH TEST"}
           </button>
 
           <p className="mt-3 text-center font-semibold text-orange-500">
-            Click Login To Proceed
+            Creates your LMS Student Account &amp; enrolls you in the selected test&apos;s course &amp; batch
           </p>
 
         </form>
+        )}
       </section>
     </main>
   );

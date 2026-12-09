@@ -15,10 +15,11 @@ import {
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
 import LoginPage from "../LoginPage/page";
-
-const apiBaseUrl = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
-).replace(/\/$/, "");
+import {
+  fetchStudentMe,
+  fetchPublicTestCatalog,
+  getStudentPortalBase,
+} from "../../lib/lmsApi";
 
 // Replays the jelly motion on hover without changing the navigation item's styling.
 const playJellyAnimation = (event) => {
@@ -51,25 +52,37 @@ function Header() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [studentName, setStudentName] = useState("");
 
-  // Sync login status from localStorage and storage events
+  // Sync login status from shared HttpOnly cookie (/api/student/auth/me)
   useEffect(() => {
-    function checkLoginStatus() {
-      const loggedIn = typeof window !== "undefined" && localStorage.getItem("userLoggedIn") === "true";
-      const name = typeof window !== "undefined" ? localStorage.getItem("studentName") || "Student" : "Student";
-      setIsLoggedIn(loggedIn);
-      setStudentName(name);
+    let active = true;
+    async function checkLoginStatus() {
+      try {
+        const res = await fetchStudentMe();
+        if (active && res.success && res.student) {
+          setIsLoggedIn(true);
+          setStudentName(res.student.name || "Student");
+        } else if (active) {
+          setIsLoggedIn(false);
+          setStudentName("");
+        }
+      } catch (_) {
+        if (active) {
+          setIsLoggedIn(false);
+          setStudentName("");
+        }
+      }
     }
 
     checkLoginStatus();
-    window.addEventListener("storage", checkLoginStatus);
-    return () => window.removeEventListener("storage", checkLoginStatus);
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
     async function fetchExams() {
       try {
-        const res = await fetch(`${apiBaseUrl}/lms/test-series`);
-        const data = await res.json();
+        const data = await fetchPublicTestCatalog();
         if (data.success && Array.isArray(data.exams)) {
           setDbExams(data.exams);
           const total = data.exams.reduce((acc, exam) => {
@@ -534,10 +547,9 @@ function Header() {
       <LoginPage
         isOpen={isLoginOpen}
         onClose={closeLogin}
-        onLoginSuccess={() => {
+        onLoginSuccess={(studentObj) => {
           setIsLoggedIn(true);
-          const name = typeof window !== "undefined" ? localStorage.getItem("studentName") || "Student" : "Student";
-          setStudentName(name);
+          setStudentName(studentObj?.name || "Student");
         }}
       />
     </>

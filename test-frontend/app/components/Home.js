@@ -7,13 +7,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { X, ArrowRight } from "lucide-react";
 import { Inter } from "next/font/google";
 import Register from "./Register";
+import { fetchPublicTestCatalog } from "../../lib/lmsApi";
 
 const inter = Inter({ subsets: ["latin"] });
 const simpleHeadingStyle = { fontFamily: "inherit", fontWeight: 600, fontStyle: "normal", letterSpacing: "normal", textTransform: "none" };
-
-const apiBaseUrl = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
-).replace(/\/$/, "");
 
 // 1. DEFAULT EXAMS DATA (Matches high-design mockups + fallback)
 const defaultExamsData = [
@@ -473,8 +470,7 @@ export default function Home({ embedded = false }) {
   useEffect(() => {
     async function loadData() {
       try {
-        const res = await fetch(`${apiBaseUrl}/lms/test-series`);
-        const data = await res.json();
+        const data = await fetchPublicTestCatalog();
         if (data.success && Array.isArray(data.exams) && data.exams.length > 0) {
           const loaded = data.exams.map((exam, index) => {
             const allPapers = [];

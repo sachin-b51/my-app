@@ -98,15 +98,10 @@ export default function StudentDashboardLayout({ children }) {
   useEffect(() => {
     async function loadStudent() {
       try {
-        const res = await fetch(`${apiBaseUrl}/lms/student-dashboard`);
-        const data = await res.json();
+        const { fetchStudentMe } = await import("../../lib/lmsApi");
+        const data = await fetchStudentMe();
         if (data.success && data.student) {
           setStudent(data.student);
-          if (data.student.name) {
-            localStorage.setItem("userLoggedIn", "true");
-            localStorage.setItem("studentName", data.student.name);
-            window.dispatchEvent(new Event("storage"));
-          }
         }
       } catch (err) {
         // Fallback gracefully
@@ -115,10 +110,11 @@ export default function StudentDashboardLayout({ children }) {
     loadStudent();
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("userLoggedIn");
-    localStorage.removeItem("studentName");
-    window.dispatchEvent(new Event("storage"));
+  const handleLogout = async () => {
+    try {
+      const { logoutStudent } = await import("../../lib/lmsApi");
+      await logoutStudent();
+    } catch (_) {}
     window.location.href = "/";
   };
 

@@ -3,35 +3,56 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import {
+  loginStudent,
+  selectTestAndAutoAdmit,
+  redirectToStudentPortal,
+} from "../../lib/lmsApi";
 
-export default function LoginPage({ isOpen, onClose, onLoginSuccess }) {
-  const router = useRouter();
+export default function LoginPage({ isOpen, onClose, onLoginSuccess, paperId = null }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Save login status and user identity
-    localStorage.setItem("userLoggedIn", "true");
-    if (email) {
-      localStorage.setItem("userEmail", email);
-      const nameGuess = email.split("@")[0];
-      const formattedName = nameGuess.charAt(0).toUpperCase() + nameGuess.slice(1);
-      localStorage.setItem("studentName", formattedName);
-    }
-    // Fire storage event for Header synchronization across tabs/components
-    window.dispatchEvent(new Event("storage"));
+    setErrorMsg("");
+    setSubmitting(true);
 
-    if (onLoginSuccess) {
-      onLoginSuccess();
+    try {
+      const res = await loginStudent({
+        identifier: email,
+        password,
+        rememberMe: true,
+      });
+
+      const queryPaperId =
+        paperId ||
+        new URLSearchParams(window.location.search).get("paperId");
+
+      if (queryPaperId) {
+        try {
+          await selectTestAndAutoAdmit(queryPaperId);
+        } catch (admitErr) {
+          console.warn("Auto-admission notice:", admitErr.message);
+        }
+      }
+
+      if (onLoginSuccess) {
+        onLoginSuccess(res.student);
+      }
+      if (onClose) {
+        onClose();
+      }
+      redirectToStudentPortal(queryPaperId || null);
+    } catch (err) {
+      setErrorMsg(err.message || "Invalid credentials. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
-    if (onClose) {
-      onClose();
-    }
-    router.push("/student-dashboard");
   };
   return (
     <div
@@ -92,21 +113,26 @@ export default function LoginPage({ isOpen, onClose, onLoginSuccess }) {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-2.5">
+            {errorMsg && (
+              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                {errorMsg}
+              </div>
+            )}
             <div>
               <label
                 htmlFor="login-email"
                 className="mb-1 block text-xs font-medium text-slate-700">
-                Username or email
+                Student ID, Mobile or Email
               </label>
 
               <input
                 id="login-email"
-                type="email"
+                type="text"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="username"
                 required
-                placeholder="Enter your email"
+                placeholder="Enter email, mobile or Student ID"
                 className="w-full rounded-lg border border-slate-200
                 bg-slate-50 px-3 py-2 text-xs outline-none
                 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
@@ -124,6 +150,8 @@ export default function LoginPage({ isOpen, onClose, onLoginSuccess }) {
               <input
                 id="login-password"
                 type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
                 required
                 placeholder="Enter your password"
@@ -144,9 +172,10 @@ export default function LoginPage({ isOpen, onClose, onLoginSuccess }) {
 
             <button
               type="submit"
+              disabled={submitting}
               className="w-full rounded-lg bg-blue-600 px-3 py-2.5 mt-1
-              text-xs font-semibold text-white transition hover:bg-blue-700">
-              Sign In →
+              text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60">
+              {submitting ? "Signing in..." : "Sign In →"}
             </button>
           </form>
 

@@ -1,10 +1,15 @@
 
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Register from "./Register";
+import {
+  getLmsStudentApiBase,
+  fetchStudentMe,
+  selectTestAndAutoAdmit,
+  redirectToStudentPortal,
+} from "../../lib/lmsApi";
 
-const apiBaseUrl = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
-).replace(/\/$/, "");
+const apiBaseUrl = getLmsStudentApiBase();
 
 // Reusable filter card
 function FilterCard({
@@ -239,6 +244,26 @@ export default function MockTestCatalog({ embedded = false }) {
   const [paperFormat, setPaperFormat] = useState("all");
   const [paperScope, setPaperScope] = useState("All");
   const [shareFeedback, setShareFeedback] = useState({ paperId: null, message: "" });
+  const [registerModalPaperId, setRegisterModalPaperId] = useState(null);
+  const [openingPaperId, setOpeningPaperId] = useState(null);
+
+  async function handleOpenTest(paper) {
+    if (!paper?.id) return;
+    setOpeningPaperId(paper.id);
+    try {
+      const me = await fetchStudentMe();
+      if (me?.success && me?.student) {
+        await selectTestAndAutoAdmit(paper.id);
+        redirectToStudentPortal(paper.id);
+        return;
+      }
+    } catch (_) {
+      // Not authenticated yet -> prompt registration/login
+    } finally {
+      setOpeningPaperId(null);
+    }
+    setRegisterModalPaperId(paper.id);
+  }
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -255,7 +280,8 @@ export default function MockTestCatalog({ embedded = false }) {
       setError("");
 
       try {
-        const response = await fetch(`${apiBaseUrl}/lms/test-series`, {
+        const response = await fetch(`${apiBaseUrl}/tests/public/catalog`, {
+          credentials: "include",
           signal: controller.signal,
         });
         const payload = await response.json();
@@ -686,12 +712,14 @@ export default function MockTestCatalog({ embedded = false }) {
                   {(paper.testUrl || paper.fileUrl) && (
                     <div className="mt-3.5 flex flex-wrap gap-2">
                       {paper.testUrl && (
-                        <a
-                          href={`/resgister?paperId=${encodeURIComponent(paper.id)}`}
-                          className="flex-1 rounded-[10px] bg-indigo-600 px-3.5 py-2 text-center text-xs font-semibold text-white transition-colors hover:bg-indigo-700 sm:flex-initial sm:text-sm"
+                        <button
+                          type="button"
+                          disabled={openingPaperId === paper.id}
+                          onClick={() => handleOpenTest(paper)}
+                          className="flex-1 cursor-pointer rounded-[10px] bg-indigo-600 px-3.5 py-2 text-center text-xs font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-60 sm:flex-initial sm:text-sm"
                         >
-                          Open test
-                        </a>
+                          {openingPaperId === paper.id ? "Enrolling..." : "Open test"}
+                        </button>
                       )}
                       {paper.fileUrl && (
                         <a
@@ -734,6 +762,12 @@ export default function MockTestCatalog({ embedded = false }) {
           </section>
         )}
       </div>
+
+      <Register
+        isOpen={Boolean(registerModalPaperId)}
+        onClose={() => setRegisterModalPaperId(null)}
+        paperId={registerModalPaperId}
+      />
     </ContentWrapper>
   );
 }

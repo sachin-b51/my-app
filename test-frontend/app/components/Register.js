@@ -1,43 +1,107 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { X, ArrowRight } from "lucide-react";
+import {
+  registerStudent,
+  fetchPublicTestCatalog,
+  selectTestAndAutoAdmit,
+  redirectToStudentPortal,
+} from "../../lib/lmsApi";
 
 export default function Register({ isOpen, onClose, paperId = null }) {
-  const router = useRouter();
-
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [batch, setBatch] = useState("");
-  const [exam, setExam] = useState("");
+  const [selectedTestId, setSelectedTestId] = useState("");
+  const [availableTests, setAvailableTests] = useState([]);
+  const [loadingTests, setLoadingTests] = useState(false);
   const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [registeredInfo, setRegisteredInfo] = useState(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setRegisteredInfo(null);
+    setErrorMsg("");
+
+    const queryPaperId =
+      paperId ||
+      (typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("paperId") || ""
+        : "");
+    if (queryPaperId) {
+      setSelectedTestId(String(queryPaperId));
+    }
+
+    let active = true;
+    setLoadingTests(true);
+    fetchPublicTestCatalog()
+      .then((res) => {
+        if (!active) return;
+        const list = Array.isArray(res?.tests) ? res.tests : [];
+        setAvailableTests(list);
+        if (!queryPaperId && list.length === 1) {
+          setSelectedTestId(String(list[0].id));
+        }
+      })
+      .catch(() => {
+        if (active) setAvailableTests([]);
+      })
+      .finally(() => {
+        if (active) setLoadingTests(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isOpen, paperId]);
 
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e) => {
-      if (e.key === "Escape" && onClose) onClose();
+      if (e.key === "Escape" && onCloseRef.current) onCloseRef.current();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
-  function handleSubmit(event) {
+  const selectedTestObj = availableTests.find((t) => String(t.id) === String(selectedTestId)) || null;
+
+  async function handleSubmit(event) {
     event.preventDefault();
+    setErrorMsg("");
+    if (!selectedTestId) {
+      setErrorMsg("Please select a test from the list.");
+      return;
+    }
+    setSubmitting(true);
 
-    const queryPaperId =
-      paperId ||
-      new URLSearchParams(window.location.search).get("paperId");
+    try {
+      const regRes = await registerStudent({
+        name: username,
+        email,
+        contact: phone,
+        password,
+      });
 
-    const nextPage = queryPaperId
-      ? `/instruction?paperId=${encodeURIComponent(queryPaperId)}`
-      : "/instruction";
+      const admitRes = await selectTestAndAutoAdmit(selectedTestId);
 
-    if (onClose) onClose();
-    router.push(nextPage);
+      setRegisteredInfo({
+        student: regRes.student,
+        admission: admitRes.admission,
+        test: admitRes.test || selectedTestObj,
+      });
+    } catch (err) {
+      setErrorMsg(err.message || "Registration failed. Please check your details.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const inputClass =
@@ -101,7 +165,57 @@ export default function Register({ isOpen, onClose, paperId = null }) {
             </p>
           </div>
 
+          {registeredInfo ? (
+            <div className="space-y-3 py-2">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-900">
+                <p className="text-sm font-bold text-emerald-950">
+                  Registration &amp; Enrollment Successful!
+                </p>
+                <p className="mt-1">
+                  Welcome, <strong>{registeredInfo.student?.name}</strong> (ID:{" "}
+                  <strong>{registeredInfo.student?.student_id}</strong>)
+                </p>
+                <p className="mt-1 text-[11px] text-emerald-800">
+                  Course:{" "}
+                  <strong>
+                    {registeredInfo.admission?.course || registeredInfo.test?.course_name}
+                  </strong>
+                  {" • "}
+                  Batch:{" "}
+                  <strong>
+                    {registeredInfo.admission?.batch_name ||
+                      registeredInfo.test?.batch_name ||
+                      "Default 2026"}
+                  </strong>
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => redirectToStudentPortal()}
+                className="flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-xs font-bold tracking-wider text-white shadow-lg shadow-blue-600/25 transition hover:brightness-110"
+              >
+                <span>GO TO STUDENT PANEL DASHBOARD</span>
+                <ArrowRight size={14} />
+              </button>
+
+              {selectedTestId && (
+                <button
+                  type="button"
+                  onClick={() => redirectToStudentPortal(selectedTestId)}
+                  className="flex h-9 w-full cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                >
+                  Open Selected Test Directly
+                </button>
+              )}
+            </div>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-2.5">
+            {errorMsg && (
+              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                {errorMsg}
+              </div>
+            )}
             {/* Username & Phone */}
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <div>
@@ -156,41 +270,39 @@ export default function Register({ isOpen, onClose, paperId = null }) {
               />
             </div>
 
-            {/* Exam & Batch */}
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              <div>
-                <label htmlFor="reg-exam" className={labelClass}>
-                  Select Exam
-                </label>
-                <select
-                  id="reg-exam"
-                  value={exam}
-                  onChange={(e) => setExam(e.target.value)}
-                  required
-                  className={inputClass}
-                >
-                  <option value="">Select your exam</option>
-                  <option value="NIFT">NIFT</option>
-                  <option value="NIT">NIT</option>
-                  <option value="FEED">FEED</option>
-                  <option value="NEED">NEED</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="reg-batch" className={labelClass}>
-                  Test Exam Batch
-                </label>
-                <input
-                  id="reg-batch"
-                  type="text"
-                  placeholder="e.g. 2026-27"
-                  value={batch}
-                  onChange={(e) => setBatch(e.target.value)}
-                  required
-                  className={inputClass}
-                />
-              </div>
+            {/* Select Admin-Uploaded Test */}
+            <div>
+              <label htmlFor="reg-test" className={labelClass}>
+                Select Test
+              </label>
+              <select
+                id="reg-test"
+                value={selectedTestId}
+                onChange={(e) => setSelectedTestId(e.target.value)}
+                required
+                disabled={loadingTests}
+                className={inputClass}
+              >
+                <option value="">
+                  {loadingTests ? "Loading available tests..." : "Select a test"}
+                </option>
+                {availableTests.map((t) => (
+                  <option key={t.id} value={String(t.id)}>
+                    {t.title} — {t.course_name}
+                    {t.batch_name ? ` (${t.batch_name})` : ""}
+                  </option>
+                ))}
+              </select>
+              {selectedTestObj && (
+                <p className="mt-1 text-[11px] font-medium text-blue-700">
+                  Course: <strong>{selectedTestObj.course_name}</strong>
+                  {" • "}
+                  Batch:{" "}
+                  <strong>
+                    {selectedTestObj.batch_name || `${selectedTestObj.course_name} 2026`}
+                  </strong>
+                </p>
+              )}
             </div>
 
             {/* Password */}
@@ -214,17 +326,19 @@ export default function Register({ isOpen, onClose, paperId = null }) {
             <div className="pt-1.5">
               <button
                 type="submit"
-                className="group flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-xs font-bold tracking-wider text-white shadow-lg shadow-blue-600/25 transition hover:brightness-110 active:scale-[0.99]"
+                disabled={submitting}
+                className="group flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-xs font-bold tracking-wider text-white shadow-lg shadow-blue-600/25 transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
               >
-                <span>LOGIN</span>
+                <span>{submitting ? "CREATING ACCOUNT..." : "REGISTER & CONTINUE"}</span>
                 <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
               </button>
 
               <p className="mt-2 text-center text-[11px] font-semibold text-amber-600">
-                Click Login To Proceed
+                Auto-enrolls you in the selected test&apos;s course &amp; batch
               </p>
             </div>
           </form>
+          )}
         </div>
       </section>
     </div>
