@@ -20,6 +20,27 @@ const apiBaseUrl = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
 ).replace(/\/$/, "");
 
+// Replays the jelly motion on hover without changing the navigation item's styling.
+const playJellyAnimation = (event) => {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const element = event.currentTarget;
+  element.getAnimations().forEach((animation) => animation.cancel());
+
+  element.animate(
+    [
+      { transform: "scale3d(1, 1, 1)" },
+      { transform: "scale3d(1.25, 0.75, 1)", offset: 0.3 },
+      { transform: "scale3d(0.75, 1.25, 1)", offset: 0.4 },
+      { transform: "scale3d(1.15, 0.85, 1)", offset: 0.5 },
+      { transform: "scale3d(0.95, 1.05, 1)", offset: 0.65 },
+      { transform: "scale3d(1.05, 0.95, 1)", offset: 0.75 },
+      { transform: "scale3d(1, 1, 1)" },
+    ],
+    { duration: 900, easing: "ease", fill: "none" }
+  );
+};
+
 function Header() {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -118,55 +139,47 @@ function Header() {
 
   return (
     <>
-      <div className="site-promo overflow-hidden bg-gradient-to-r from-red-700 via-red-500 to-rose-700 text-white shadow-lg  ">
-        <div className="site-promo-inner flex justify-between">
-          <div className="site-promo-copy">
-            <h2 className="tracking-tight">Your Competition Is Practising. Are You?</h2>
-            
-          </div>
-          <Link className="site-promo-cta transition hover:-translate-y-0.5 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 w-45 focus-visible:outline-offset-2 focus-visible:outline-white" href="/mock-test">
-            PRACTICE NOW <ArrowRight size={14} aria-hidden="true" />
-          </Link>
-        </div>
-      </div>
-
-      <nav className="site-nav fixed left-0 right-0 z-50 w-full border-b border-white/40 bg-gradient-to-b from-white/25 via-white/30 to-white/35 shadow-[0_4px_20px_rgba(15,23,42,0.06)] backdrop-blur-lg backdrop-saturate-110 transition-all duration-300">
-        <div className="mx-auto w-full max-w-[1520px] px-4 sm:px-6 lg:px-10">
+      <nav className="fixed top-0  z-50 w-full border-b border-white/40 shadow-lg backdrop-blur-lg backdrop-saturate-110 transition-all duration-300 bg-blue-700">
+        <div className="mx-auto w-full max-w-[1520px] px-4 sm:px-6 ">
           <div className="grid h-[72px] grid-cols-[1fr_auto_1fr] items-center">
 
             {/* Left: Brand Logo */}
             <Link href="/" className="flex shrink-0 items-center gap-3 no-underline group">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600 text-lg font-black text-white shadow-sm transition-transform group-hover:scale-105">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-500 text-lg font-black text-white shadow-sm transition-transform group-hover:scale-105">
                 PD
               </div>
 
               <div className="flex flex-col leading-tight">
-                <span className="text-[17px] font-bold text-slate-900 tracking-tight">
+                <span className="text-[17px] font-bold text-amber-400 tracking-tight">
                   Pahal Design
 
                 </span>
                 <span className=" h-[2px] w-full rounded-full bg-blue-600"></span>
-                <span className="text-[12px] font-bold text-slate-500 tracking-normal">
+                <span className="text-[12px] font-bold text-white tracking-normal">
                   Online Test Series
                 </span>
               </div>
             </Link>
 
             {/* Desktop Navigation (Matching Screenshot) */}
-            <div className="hidden lg:col-start-2 lg:flex items-center justify-center gap-5 xl:gap-8 text-[15px] font-medium text-slate-600 font-semibold">
+            <div className="hidden lg:col-start-2 lg:flex items-center justify-center gap-5 xl:gap-8 text-[15px] font-medium text-white  font-semibold">
 
               {/* Home */}
               <Link
                 href="/"
-                className="transition-colors hover:text-blue-600 py-2"
+                className="hover:bg-blue-500 px-2 py-1 rounded-2xl"
+                onMouseEnter={playJellyAnimation}
+
               >
                 Home
               </Link>
 
               {/* About */}
               <Link
+                className="hover:bg-blue-500 px-2 py-1 rounded-2xl"
                 href="/about"
-                className="transition-colors hover:text-blue-600 py-2"
+                onMouseEnter={playJellyAnimation}
+
               >
                 About
               </Link>
@@ -175,7 +188,8 @@ function Header() {
               <div className="group relative">
                 <Link
                   href="/mock-test"
-                  className="flex items-center py-5 transition-colors hover:text-blue-600 relative "
+                  onMouseEnter={playJellyAnimation}
+                  className="flex items-center hover:bg-blue-500 px-2 py-1 rounded-2xl"
                 >
                   Mock Tests
                 </Link>
@@ -254,7 +268,8 @@ function Header() {
               <div className="group relative">
                 <Link
                   href="/student-dashboard/free-resources"
-                  className="flex items-center py-5 transition-colors hover:text-blue-600"
+                  onMouseEnter={playJellyAnimation}
+                  className="flex items-center transition-colors hover:bg-blue-500 px-2 py-1 rounded-2xl"
                 >
                   Study Resources
                 </Link>
@@ -302,7 +317,8 @@ function Header() {
               <button
                 type="button"
                 onClick={openLogin}
-                className="transition-colors hover:text-blue-600 py-2 cursor-pointer"
+                onMouseEnter={playJellyAnimation}
+                className="transition-colors hover:bg-blue-500 px-2 py-1 rounded-2xl"
               >
                 Online Classes
               </button>
@@ -310,7 +326,8 @@ function Header() {
               {/* Contact */}
               <Link
                 href="/contact"
-                className="transition-colors hover:text-blue-600 py-2"
+                onMouseEnter={playJellyAnimation}
+                className="transition-colors hover:bg-blue-500 px-2 py-1 rounded-2xl"
               >
                 Contact
               </Link>
@@ -327,7 +344,7 @@ function Header() {
                     onPointerMove={moveDashboardButton}
                     onPointerLeave={resetDashboardButton}
                     onPointerCancel={resetDashboardButton}
-                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-2xl bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 will-change-transform"
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-2xl bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-amber-600 will-change-transform"
                   >
                     <User size={18} />
                     <span>Dashboard ({studentName || "Student"})</span>

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useId } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { X, ArrowRight } from "lucide-react";
 import { Inter } from "next/font/google";
+import Register from "./Register";
 
 const inter = Inter({ subsets: ["latin"] });
 const simpleHeadingStyle = { fontFamily: "inherit", fontWeight: 600, fontStyle: "normal", letterSpacing: "normal", textTransform: "none" };
@@ -300,6 +301,62 @@ function Words({ text }) {
   ));
 }
 
+/* Downward rotation
+Source: https://www.svgrepo.com/svg/47565/downward-rotation/
+License: SVG Repo License — https://www.svgrepo.com/page/licensing/#SVG%20Repo
+Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools */
+function DownwardRotationDoodle(props) {
+  const id = useId();
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" fill="currentColor" version="1.1" id={`${id}-1`} width="1em" height="1em" viewBox="0 0 394.873 394.873" xmlSpace="preserve" aria-hidden="true" focusable="false" {...props}>
+      <g>
+        <g>
+          <path d="M334.678,145.951c-19.584-38.556-59.364-58.752-99.756-67.32C134.553,57.211,43.365,121.471,0.525,208.375    c-2.448,4.896,4.284,8.567,7.344,4.283C57.441,134.323,132.717,75.571,230.638,92.095    c91.188,15.912,111.996,94.86,112.608,175.643c0,8.568,13.464,8.568,13.464,0C357.322,226.123,353.649,183.283,334.678,145.951z" />
+          <path d="M220.846,114.739c-44.676-5.508-88.74,13.464-126.685,35.496c-22.032,12.852-67.32,41.616-64.872,72.215    c0,2.448,3.06,3.061,4.896,1.225c39.78-56.304,107.1-98.532,178.705-96.696c79.561,2.448,89.353,76.5,89.353,140.148    c0,9.18,14.075,9.18,14.075,0C316.317,196.135,303.466,125.143,220.846,114.739z" />
+          <path d="M380.578,238.975c-6.12,13.464-25.704,69.156-47.124,66.096c-9.792-1.224-19.584-10.403-26.929-16.523    c-12.852-9.792-25.703-20.196-39.168-29.376c-4.283-3.061-9.18,3.672-5.508,7.344c18.972,17.136,46.512,52.021,74.664,53.856    c29.376,1.224,48.348-54.469,57.528-73.44C398.326,237.751,384.861,230.406,380.578,238.975z" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+/* Curved arrow
+Source: https://www.svgrepo.com/svg/73977/curved-arrow/
+License: SVG Repo License — https://www.svgrepo.com/page/licensing/#SVG%20Repo
+Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools */
+function FaqCurvedArrowDoodle(props) {
+  const id = useId();
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" fill="currentColor" version="1.1" id={`${id}-1`} width="1em" height="1em" viewBox="0 0 370.505 370.505" xmlSpace="preserve" aria-hidden="true" focusable="false" {...props}>
+      <g>
+        <path d="M360.102,296.508c-2.448,0.612-4.896,0.612-7.345,1.224c-17.748-79.56,7.345-167.076-28.151-243.576    C292.781-15,212.609,0.299,183.232,63.335c-34.884,75.888,3.673,184.825-59.364,247.249C72.46,361.38,51.653,236.531,46.756,208.38    c-4.896-29.376-9.792-61.201-11.016-93.025c11.016-7.344,21.42-15.3,28.152-26.928c4.284-7.344-7.344-14.076-11.628-6.732    c-4.284,7.344-9.792,12.852-16.524,17.748c0-11.016,0.612-22.644,2.448-33.048c3.06-3.672,6.732-7.344,10.404-10.404    c4.896-4.896,12.24-10.404,12.24-17.748c0-3.672-3.672-6.12-6.732-5.508c-3.672,1.224-7.344,4.284-9.792,7.956    c1.224-3.672,2.448-7.344,3.672-10.404c1.836-4.896-6.12-8.568-8.568-3.672c-4.284,9.792-7.956,20.196-10.404,31.212    c-0.612,0.612-1.224,1.224-1.836,1.836c-3.06-3.672-6.12-7.956-8.568-12.24c-2.448-4.284-4.284-11.016-7.956-14.076    c-1.224-1.224-3.06-1.224-4.284,0.612c-3.672,4.896-0.612,11.628,1.836,16.524c3.672,8.568,8.568,16.524,14.688,23.868    c0.612,0.612,1.836,1.224,3.06,1.836c-1.224,8.568-1.836,16.524-1.836,25.092C17.38,95.771,10.037,90.263,4.529,84.143    c-1.836-2.448-5.508,0.612-4.284,3.06c6.732,11.016,14.688,19.584,22.032,30.6c0.612,0.612,1.224,1.836,2.448,1.836    c0.612,18.972,2.448,37.944,4.896,56.304c5.508,45.901,9.792,102.817,38.556,140.761c15.912,20.808,43.452,24.479,63.648,7.344    c31.824-26.928,41.616-70.992,44.064-110.772c2.448-44.676,3.06-89.964,17.137-132.804c14.688-45.288,74.052-86.292,110.771-37.332    c24.48,32.436,25.704,82.62,27.54,121.788c2.448,44.676-1.836,90.577,7.344,134.64c-6.12,0.612-12.239,1.225-17.748,3.061    c-4.896,1.836-4.283,9.792,1.225,9.18l0,0c0,1.836,0.611,3.672,0.611,4.284c1.225,4.284,1.837,8.567,3.061,12.24    c2.448,9.18,4.896,18.972,7.956,28.151c1.836,4.896,8.568,7.344,12.852,3.061c14.688-15.301,23.256-34.885,23.868-55.692    C368.669,298.344,364.385,295.284,360.102,296.508z" />
+      </g>
+    </svg>
+  );
+}
+
+/* Star by vectordoodle
+Source: https://www.svgrepo.com/svg/452427/star/
+License: CC Attribution — https://www.svgrepo.com/page/licensing/#CC%20Attribution
+Author/source link: https://vectordoodle.gumroad.com/l/FOCLd */
+function HeroStarDoodle(props) {
+  return (
+    <svg width="1em" height="1em" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" {...props}>
+      <path d="M168.958 155.927C176.737 130.329 183.098 111.177 188.041 98.4702C195.455 79.4104 212.356 53.1502 212.356 60.1603C212.356 67.1705 239.365 153.837 243.921 155.927C248.477 158.016 327.888 156.593 326.992 160.124C326.097 163.655 327.188 164.541 317.314 170.331C310.732 174.19 287.62 191.086 247.979 221.017C245.644 221.991 245.882 224.949 248.692 229.891C252.907 237.304 265.034 277.871 269.41 290.528C273.786 303.186 282.717 337.149 278.251 340.628C273.786 344.108 252.431 322.129 247.979 317.222C243.527 312.314 212.356 253.79 204.271 253.79C196.186 253.79 178.108 279.57 174.148 284.216C170.187 288.862 128.921 336.672 114.124 338.65C99.3259 340.628 104.105 328.539 114.124 309.534C120.803 296.863 134.107 267.309 154.037 220.87C144.027 216.395 135.15 212.906 127.406 210.401C115.791 206.644 79.1085 194.473 73.9807 192.933C68.8528 191.392 84.9287 184.462 96.8396 177.396C108.751 170.331 135.032 160.124 149.953 160.124" stroke="currentColor" strokeOpacity="0.9" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function CornerSparkDoodle(props) {
+  return (
+    <svg viewBox="0 0 100 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" {...props}>
+      <path d="M22 13 L34 39" stroke="var(--amber)" strokeWidth="4" strokeLinecap="round" fill="none" />
+      <path d="M72 13 L55 30" stroke="var(--amber)" strokeWidth="4" strokeLinecap="round" fill="none" />
+      <path d="M74 45 L55 51" stroke="var(--amber)" strokeWidth="4" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}
+
 // Number that counts up the first time it scrolls into view (and re-counts if the value changes)
 function CountUp({ to, suffix = "" }) {
   const ref = useRef(null);
@@ -351,6 +408,7 @@ export default function Home({ embedded = false }) {
   const [exams, setExams] = useState(defaultExamsData);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedExamForModal, setSelectedExamForModal] = useState(null);
+  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
 
   // These states control the sample mock test (CBT widget).
   // Interactive CBT widget
@@ -499,17 +557,22 @@ export default function Home({ embedded = false }) {
       () => {
         const selectElements = gsap.utils.selector(pageRootRef);
 
-        // The one orchestrated moment: hero intro
+        // The one orchestrated moment: hero intro (slide left column text in from off-screen left)
         gsap
           .timeline({ defaults: { ease: "power3.out" } })
-          .from(selectElements(".w1 > span"), { yPercent: 110, rotate: 4, duration: 0.9, stagger: 0.07 }, 0.1)
-          .from(selectElements(".hero-in"), { y: 24, opacity: 0, duration: 0.7, stagger: 0.1, clearProps: "opacity,transform" }, 0.35)
+          .from(
+            selectElements(".home-hero .hero-pill-row, .home-hero .hero-title-line, .home-hero .lead, .home-hero .cta, .home-hero .quick, .home-hero .stats"),
+            {
+              x: () => -Math.max(window.innerWidth, 900),
+              opacity: 0,
+              duration: 0.9,
+              stagger: 0.08,
+              clearProps: "opacity,transform",
+            },
+            0.1
+          )
           .from(selectElements(".cbt"), { y: 40, opacity: 0, duration: 0.9, clearProps: "opacity" }, 0.3)
-          .fromTo(selectElements(".scribble"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.8, ease: "power2.inOut", clearProps: "clipPath" }, 0.95)
-          .from(selectElements(".chip"), { scale: 0, duration: 0.6, ease: "back.out(2.5)", stagger: 0.15 }, 1.1);
-
-        gsap.to(selectElements(".chip.c1"), { y: -8, duration: 2.2, yoyo: true, repeat: -1, ease: "sine.inOut" });
-        gsap.to(selectElements(".chip.c2"), { y: 8, duration: 2.6, yoyo: true, repeat: -1, ease: "sine.inOut" });
+          .fromTo(selectElements(".scribble"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.8, ease: "power2.inOut", clearProps: "clipPath" }, 0.85);
 
         // Section reveals, batched as they scroll in
         const targets = selectElements(".sh, .cats, .grid .card, .f, .tcard, .faq-side, .qa, .band");
@@ -602,7 +665,6 @@ export default function Home({ embedded = false }) {
   }
   const totalAnswered = correct + wrong;
   const score = correct * 4 - wrong;
-  const accuracy = totalAnswered > 0 ? Math.round((correct / totalAnswered) * 100) : 0;
 
   // Save the option selected by the student.
   // First copy the answers array, then update the current question.
@@ -727,7 +789,6 @@ export default function Home({ embedded = false }) {
   };
   /* ---------- exam modal ---------- */
 
-  // Calculate the exams and paper counts shown on the page.
   /* ---------- derived data ---------- */
   const filteredExamList = exams.filter((exam) =>
     selectedCategory === "All" || exam.category === selectedCategory
@@ -755,6 +816,15 @@ export default function Home({ embedded = false }) {
         .home-page-root,
         .home-page-root * {
           font-family: ${inter.style.fontFamily}, sans-serif !important;
+        }
+
+        /* Exam card tags: keep them white in both light and dark modes */
+        .home-page-root .card .tags > span {
+          background: #ffffff !important;
+          background-color: #ffffff !important;
+          color: #334155 !important;
+          border: 1px solid #e2e8f0 !important;
+          box-shadow: none !important;
         }
 
         /* Compact hero typography and spacing */
@@ -839,6 +909,10 @@ export default function Home({ embedded = false }) {
           text-align: center !important;
         }
 
+        .home-page-root #faq .faq-side .sh-title h2 {
+          width: auto;
+        }
+
         .home-page-root #faq .faq-list {
           width: 100% !important;
           max-width: none !important;
@@ -852,14 +926,14 @@ export default function Home({ embedded = false }) {
       `}</style>
       <div className="pd-bar" ref={scrollProgressBarRef} aria-hidden="true" />
 
-      <main className="wrap pt-20 pb-16">
+      <main className="wrap pt-[82px] pb-14 ">
         {/* 1. HERO */}
         <div className="home-hero" ref={heroRef} id="hero" onPointerMove={handleHeroMouseMove} onPointerLeave={handleHeroMouseLeave}>
-          <div className="hero-grid" aria-hidden="true" />
-          <i className="cm tl" aria-hidden="true" /><i className="cm tr" aria-hidden="true" />
-          <i className="cm bl" aria-hidden="true" /><i className="cm br" aria-hidden="true" />
           <div>
-            <span className="pill hero-in mb-4"><i />Free mock tests, no login needed</span>
+            <div className="hero-pill-row mb-4">
+              <span className="pill hero-in"><i />Free mock tests, no login needed</span>
+              {/* <HeroStarDoodle className="hero-pill-doodle" /> */}
+            </div>
 
             <h1 style={simpleHeadingStyle} aria-label="Practice smarter. Track your growth.">
               <span aria-hidden="true">
@@ -882,10 +956,10 @@ export default function Home({ embedded = false }) {
             </p>
 
             <div className="cta hero-in">
-              <a className="btn p" href="#exams" onClick={goExams}>
-                <span>Start practising</span>
+              <button type="button" className="btn p" onClick={() => setIsRegisterOpen(true)}>
+                <span>Start Test</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-              </a>
+              </button>
               <a className="btn g" href="#exams" onClick={goExams}>Explore exams</a>
             </div>
 
@@ -969,9 +1043,6 @@ export default function Home({ embedded = false }) {
                 </label>
               </div>
 
-              <div className="chip c1">Score <b>{score > 0 ? `+${score}` : score}</b></div>
-              <div className="chip c2">Accuracy <b>{totalAnswered > 0 ? `${accuracy}%` : "—"}</b></div>
-
               <div className={`res ${isMockTestSubmitted ? "show" : ""}`}>
                 {isMockTestSubmitted && (
                   <>
@@ -1005,16 +1076,14 @@ export default function Home({ embedded = false }) {
           </div>
         </div>
 
-        {/* 2. MARQUEE */}
-        <div className="mq" aria-hidden="true">
-          <div>{[...exams, ...exams].map((ex, i) => <span key={i}>{ex.name.split(" (")[0]}</span>)}</div>
-        </div>
-
         {/* 3. CHOOSE YOUR EXAM */}
-        <section id="exams" className="home-section">
+        {/* <section id="exams" className="home-section">
           <div className="sh">
             <div>
-              <h2>Choose your exam</h2>
+              <div className="sh-title">
+                <h2>Choose your exam</h2>
+                <DownwardRotationDoodle className="sh-doodle" />
+              </div>
               <p>Select a phase, pick full or sectional mode, and start.</p>
             </div>
 
@@ -1022,6 +1091,7 @@ export default function Home({ embedded = false }) {
 
           <div className="layout">
             <div className="cats" role="tablist">
+              <CornerSparkDoodle className="spark-doodle cats-tl" />
               <span className="ind" ref={categoryIndicatorRef} aria-hidden="true" />
               {examCategories.map((category) => (
                 <button
@@ -1061,9 +1131,11 @@ export default function Home({ embedded = false }) {
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
                       </Link>
 
-                      <svg className="wave" viewBox="0 0 400 60" fill="currentColor" preserveAspectRatio="none" aria-hidden="true">
-                        <path d="M0 40C80 5 160 5 240 30s120 20 160-5v35H0z" />
-                      </svg>
+                      <div className="wave" aria-hidden="true">
+                        <svg viewBox="0 0 400 60" fill="currentColor" preserveAspectRatio="none">
+                          <path d="M0 40C80 5 160 5 240 30s120 20 160-5v35H0z" />
+                        </svg>
+                      </div>
                     </article>
                   ))}
                 </div>
@@ -1072,62 +1144,131 @@ export default function Home({ embedded = false }) {
               )}
             </div>
           </div>
-        </section>
+        </section> */}
 
         {/* 4. WHY CHOOSE */}
         <section id="why" className="home-section">
           <div className="sh">
             <div>
-              <h2>Why choose Pahal Design?</h2>
+              <div className="sh-title">
+                <h2>Why choose Pahal Design?</h2>
+                <DownwardRotationDoodle className="sh-doodle" />
+              </div>
               <p>Exam-style tests, instant scoring and clear insight into what to fix next.</p>
             </div>
           </div>
           <div className="feat">
             {featureList.map((feature, featureIndex) => (
-              <div key={featureIndex} className="f" style={{ "--c": feature.color }}>
-                <div className="ic">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={feature.path} /></svg>
+              <div
+                key={featureIndex}
+                className="f group relative [perspective:1000px]"
+                style={{ "--c": feature.color }}
+              >
+                {/* The inner element rotates; the outer .f keeps the existing grid/reveal styling. */}
+                <div
+                  className="relative min-h-[250px] w-full rounded-2xl transition-transform duration-700 ease-[cubic-bezier(0.2,0.75,0.25,1)] [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)] group-focus-within:[transform:rotateY(180deg)]"
+                >
+                  {/* Front face */}
+                  <div
+                    className="absolute inset-0 flex min-h-[250px] flex-col items-center justify-center rounded-2xl p-6 text-center [backface-visibility:hidden]"
+                    style={{ backgroundColor: feature.bg }}
+                  >
+                    <div
+                      className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-sm"
+                      style={{ color: feature.color }}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-8 w-8"
+                        aria-hidden="true"
+                      >
+                        <path d={feature.path} />
+                      </svg>
+                    </div>
+
+                    <h3 className="text-lg font-bold text-gray-900">
+                      {feature.title}
+                    </h3>
+
+                    <span
+                      className="mt-3 rounded-full bg-white px-4 py-2 text-xs font-semibold shadow-sm"
+                      style={{ color: feature.color }}
+                    >
+                      {feature.pill}
+                    </span>
+
+                  </div>
+
+                  {/* Back face */}
+                  <div
+                    className="absolute inset-0 flex min-h-[250px] flex-col items-center justify-center rounded-2xl p-7 text-center [transform:rotateY(180deg)] [backface-visibility:hidden]"
+                    style={{ backgroundColor: feature.color }}
+                  >
+                    <h3 className="mb-4 text-xl font-bold text-white">
+                      {feature.title}
+                    </h3>
+                    <p className="text-sm leading-7 !text-black">
+                      {feature.desc}
+                    </p>
+                    <span className="mt-5 rounded-full border border-white/50 px-4 py-2 text-xs font-semibold text-white">
+                      {feature.pill}
+                    </span>
+                  </div>
                 </div>
-                <h3>{feature.title}</h3>
-                <p>{feature.desc}</p>
-                <em>{feature.pill}</em>
               </div>
             ))}
           </div>
         </section>
 
         {/* 5. testimonials (sample content: swap for real student reviews) */}
-        <section id="reviews" className="home-section">
+        {/* <section id="reviews" className="home-section">
           <div className="sh">
             <div>
-              <h2>Students on Pahal Design</h2>
+              <div className="sh-title">
+                <h2>Students on Pahal Design</h2>
+                <DownwardRotationDoodle className="sh-doodle" />
+              </div>
               <p>What aspirants say after practising for design and architecture entrances.</p>
             </div>
           </div>
-          <div className="tm-grid">
-            {studentTestimonials.map((t, i) => (
-              <figure key={i} className="tcard" style={{ "--c": t.color }}>
-                <svg className="qi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 6C4.9 7.4 3.5 9.7 3.5 12.6V18h6v-6H6.3c.1-1.6.9-2.8 2.4-3.6zm9.5 0c-2.3 1.4-3.7 3.7-3.7 6.6V18h6v-6h-3.2c.1-1.6.9-2.8 2.4-3.6z" /></svg>
-                <div className="stars" role="img" aria-label={`${t.stars} out of 5 stars`}>
-                  {[0, 1, 2, 3, 4].map((s) => (
-                    <svg key={s} viewBox="0 0 24 24" fill={s < t.stars ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></svg>
-                  ))}
-                </div>
-                <blockquote><p>{t.text}</p></blockquote>
-                <figcaption className="who">
-                  <span className="av">{t.name.split(" ")[0][0]}{t.name.split(" ").slice(-1)[0][0]}</span>
-                  <span><b>{t.name}</b><small>{t.meta}</small></span>
-                </figcaption>
-              </figure>
-            ))}
+          <div className="tm-wrap">
+            <CornerSparkDoodle className="spark-doodle tm-tl" />
+            <CornerSparkDoodle className="spark-doodle tm-tr" />
+            <CornerSparkDoodle className="spark-doodle tm-bl" />
+            <CornerSparkDoodle className="spark-doodle tm-br" />
+            <div className="tm-grid">
+              {studentTestimonials.map((t, i) => (
+                <figure key={i} className="tcard" style={{ "--c": t.color }}>
+                  <svg className="qi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 6C4.9 7.4 3.5 9.7 3.5 12.6V18h6v-6H6.3c.1-1.6.9-2.8 2.4-3.6zm9.5 0c-2.3 1.4-3.7 3.7-3.7 6.6V18h6v-6h-3.2c.1-1.6.9-2.8 2.4-3.6z" /></svg>
+                  <div className="stars" role="img" aria-label={`${t.stars} out of 5 stars`}>
+                    {[0, 1, 2, 3, 4].map((s) => (
+                      <svg key={s} viewBox="0 0 24 24" fill={s < t.stars ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></svg>
+                    ))}
+                  </div>
+                  <blockquote><p>{t.text}</p></blockquote>
+                  <figcaption className="who">
+                    <span className="av">{t.name.split(" ")[0][0]}{t.name.split(" ").slice(-1)[0][0]}</span>
+                    <span><b>{t.name}</b><small>{t.meta}</small></span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
           </div>
-        </section>
+        </section> */}
 
         {/* 6. FAQ: same width as the other sections, hover opens one and closes the rest */}
         <section className="faq home-section" id="faq">
           <div className="faq-grid" style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
             <div className="faq-side">
-              <h2>Frequently asked questions</h2>
+              <div className="sh-title">
+                <h2>Frequently asked questions</h2>
+                <FaqCurvedArrowDoodle className="sh-doodle" />
+              </div>
             </div>
             <div className="faq-list">
               {faqItems.map((item, idx) => {
@@ -1152,7 +1293,7 @@ export default function Home({ embedded = false }) {
         </section>
 
         {/* 7. CTA BAND */}
-        <section className="home-section">
+        {/* <section className="home-section">
           <div className="band">
             <div>
               <span className="pill" style={{ color: "var(--bt)", borderColor: "var(--hov)", background: "var(--card)" }}>Free online exam practice</span>
@@ -1169,7 +1310,7 @@ export default function Home({ embedded = false }) {
               <div><CountUp to={100} suffix="%" />Real pattern</div>
             </div>
           </div>
-        </section>
+        </section> */}
       </main>
 
       {/* 8. VIEW PAPERS MODAL */}
@@ -1215,6 +1356,7 @@ export default function Home({ embedded = false }) {
           </div>
         </div>
       )}
+      <Register isOpen={isRegisterOpen} onClose={() => setIsRegisterOpen(false)} />
     </div>
   );
 }
