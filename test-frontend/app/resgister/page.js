@@ -141,133 +141,133 @@ export default function Login() {
             )}
           </div>
         ) : (
-        <form onSubmit={handleLogin}>
-          {errorMsg && (
-            <div className="mb-4 rounded border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">
-              {errorMsg}
-            </div>
-          )}
-
-          {/* Username */}
-          <div className="mb-5">
-            <label htmlFor="username" className={labelClass}>
-              Username
-            </label>
-            <input
-              id="username"
-              type="text"
-              placeholder="Enter username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              autoComplete="username"
-              required
-              className={inputClass}
-            />
-          </div>
-
-          {/* Email */}
-          <div className="mb-5">
-            <label htmlFor="email" className={labelClass}>
-              Email Address
-            </label>
-            <input
-              id="email"
-              type="email"
-              placeholder="Enter email address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              required
-              className={inputClass}
-            />
-          </div>
-
-          {/* Phone */}
-          <div className="mb-5">
-            <label htmlFor="phone" className={labelClass}>
-              Phone Number
-            </label>
-            <input
-              id="phone"
-              type="tel"
-              placeholder="Enter phone number"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              autoComplete="tel"
-              pattern="[0-9]{10}"
-              maxLength={10}
-              required
-              className={inputClass}
-            />
-          </div>
-
-          {/* Select Admin-Uploaded Test */}
-          <div className="mb-5">
-            <label htmlFor="testSelect" className={labelClass}>
-              Select Test
-            </label>
-            <select
-              id="testSelect"
-              value={selectedTestId}
-              onChange={(e) => setSelectedTestId(e.target.value)}
-              required
-              disabled={loadingTests}
-              className={inputClass}
-            >
-              <option value="">
-                {loadingTests ? "Loading available tests..." : "Select a test"}
-              </option>
-              {availableTests.map((t) => (
-                <option key={t.id} value={String(t.id)}>
-                  {t.title} — {t.course_name}
-                  {t.batch_name ? ` (${t.batch_name})` : ""}
-                </option>
-              ))}
-            </select>
-            {selectedTestObj && (
-              <p className="mt-1.5 text-xs font-medium text-blue-700">
-                Course: <strong>{selectedTestObj.course_name}</strong>
-                {" • "}
-                Batch: <strong>{selectedTestObj.batch_name || `${selectedTestObj.course_name} 2026`}</strong>
-              </p>
+          <form onSubmit={handleLogin}>
+            {errorMsg && (
+              <div className="mb-4 rounded border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">
+                {errorMsg}
+              </div>
             )}
-          </div>
 
-          {/* Password */}
-          <div className="mb-6">
-            <label htmlFor="password" className={labelClass}>
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              placeholder="Create a password (min 6 characters)"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="new-password"
-              minLength={6}
-              required
-              className={inputClass}
-            />
-          </div>
+            {/* Username */}
+            <div className="mb-5">
+              <label htmlFor="username" className={labelClass}>
+                Username
+              </label>
+              <input
+                id="username"
+                type="text"
+                placeholder="Enter username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                autoComplete="username"
+                required
+                className={inputClass}
+              />
+            </div>
 
-      
+            {/* Email */}
+            <div className="mb-5">
+              <label htmlFor="email" className={labelClass}>
+                Email Address
+              </label>
+              <input
+                id="email"
+                type="email"
+                placeholder="Enter email address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                required
+                className={inputClass}
+              />
+            </div>
 
-    
-          {/* Register Button */}
-          <button
-            type="submit"
-            disabled={submitting}
-            className="h-14 w-full rounded bg-[#2d5975] text-base font-bold text-white shadow-md transition hover:bg-[#21465f] active:scale-[0.99] disabled:opacity-60"
-          >
-            {submitting ? "CREATING ACCOUNT..." : "REGISTER & LAUNCH TEST"}
-          </button>
+            {/* Phone */}
+            <div className="mb-5">
+              <label htmlFor="phone" className={labelClass}>
+                Phone Number
+              </label>
+              <input
+                id="phone"
+                type="tel"
+                placeholder="Enter phone number"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                autoComplete="tel"
+                pattern="[0-9]{10}"
+                maxLength={10}
+                required
+                className={inputClass}
+              />
+            </div>
 
-          <p className="mt-3 text-center font-semibold text-orange-500">
-            Creates your LMS Student Account &amp; enrolls you in the selected test&apos;s course &amp; batch
-          </p>
+            {/* Select Admin-Uploaded Test */}
+            <div className="mb-5">
+              <label htmlFor="testSelect" className={labelClass}>
+                Select Test
+              </label>
+              <select
+                id="testSelect"
+                value={selectedTestId}
+                onChange={(e) => setSelectedTestId(e.target.value)}
+                required
+                disabled={loadingTests}
+                className={inputClass}
+              >
+                <option value="">
+                  {loadingTests ? "Loading available tests..." : "Select a test"}
+                </option>
+                {availableTests.map((t) => (
+                  <option key={t.id} value={String(t.id)}>
+                    {t.title} — {t.course_name}
+                    {t.batch_name ? ` (${t.batch_name})` : ""}
+                  </option>
+                ))}
+              </select>
+              {selectedTestObj && (
+                <p className="mt-1.5 text-xs font-medium text-blue-700">
+                  Course: <strong>{selectedTestObj.course_name}</strong>
+                  {" • "}
+                  Batch: <strong>{selectedTestObj.batch_name || `${selectedTestObj.course_name} 2026`}</strong>
+                </p>
+              )}
+            </div>
 
-        </form>
+            {/* Password */}
+            <div className="mb-6">
+              <label htmlFor="password" className={labelClass}>
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                placeholder="Create a password (min 6 characters)"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="new-password"
+                minLength={6}
+                required
+                className={inputClass}
+              />
+            </div>
+
+
+
+
+            {/* Register Button */}
+            <button
+              type="submit"
+              disabled={submitting}
+              className="h-14 w-full rounded bg-[#2d5975] text-base font-bold text-white shadow-md transition hover:bg-[#21465f] active:scale-[0.99] disabled:opacity-60"
+            >
+              {submitting ? "CREATING ACCOUNT..." : "REGISTER & LAUNCH TEST"}
+            </button>
+
+            <p className="mt-3 text-center font-semibold text-orange-500">
+              Creates your LMS Student Account &amp; enrolls you in the selected test&apos;s course &amp; batch
+            </p>
+
+          </form>
         )}
       </section>
     </main>

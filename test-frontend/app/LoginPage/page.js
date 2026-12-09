@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import {
   loginStudent,
@@ -10,12 +11,38 @@ import {
 } from "../../lib/lmsApi";
 
 export default function LoginPage({ isOpen, onClose, onLoginSuccess, paperId = null }) {
+  const router = useRouter();
+  const [isRegisterMode, setIsRegisterMode] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [regUsername, setRegUsername] = useState("");
+  const [regEmail, setRegEmail] = useState("");
+  const [regPhone, setRegPhone] = useState("");
+  const [regExam, setRegExam] = useState("");
+  const [regBatch, setRegBatch] = useState("");
+  const [regPassword, setRegPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
   if (!isOpen) return null;
+
+  const handleClose = () => {
+    setIsRegisterMode(false);
+    setErrorMsg("");
+    if (onClose) onClose();
+  };
+
+  const handleRegisterSubmit = (e) => {
+    e.preventDefault();
+    const queryPaperId =
+      paperId ||
+      new URLSearchParams(window.location.search).get("paperId");
+    const nextPage = queryPaperId
+      ? `/instruction?paperId=${encodeURIComponent(queryPaperId)}`
+      : "/instruction";
+    handleClose();
+    router.push(nextPage);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -60,7 +87,7 @@ export default function LoginPage({ isOpen, onClose, onLoginSuccess, paperId = n
       overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-md"
       style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) handleClose();
       }}>
 
       {/* Hide scrollbar for Webkit browsers */}
@@ -79,7 +106,7 @@ export default function LoginPage({ isOpen, onClose, onLoginSuccess, paperId = n
         {/* Close button */}
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleClose}
           aria-label="Close login"
           className="absolute right-2.5 top-2.5 z-10 rounded-full p-1.5 text-slate-500 transition hover:bg-slate-100">
           <X size={18} />
@@ -97,109 +124,231 @@ export default function LoginPage({ isOpen, onClose, onLoginSuccess, paperId = n
           </p>
         </div>
 
-        {/* RIGHT SIDE: Login form */}
-        <div className="flex flex-col justify-center rounded-r-2xl px-5 py-6 sm:px-6 sm:py-7">
-          <div className="mb-2 text-center">
+        {/* RIGHT SIDE: Login / Register form */}
+        <div className="flex flex-col justify-start rounded-r-2xl px-5 pt-7 pb-5 sm:px-6 sm:pt-8 sm:pb-6">
+          <div className="mb-2.5 text-center">
             <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
               PAHAL <span className="text-blue-600">DESIGN</span>
             </h2>
 
             <h1
               id="login-title"
-              className="mt-1.5 text-base font-bold text-slate-900"> Welcome Back </h1>
-            <p className="mt-1 text-xs text-slate-500">
+              className="mt-1 text-base font-bold text-slate-900"> Welcome Back </h1>
+            <p className="mt-0.5 text-xs text-slate-500">
               Sign in to continue your learning journey.
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-2.5">
-            {errorMsg && (
-              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
-                {errorMsg}
-              </div>
-            )}
-            <div>
-              <label
-                htmlFor="login-email"
-                className="mb-1 block text-xs font-medium text-slate-700">
-                Student ID, Mobile or Email
-              </label>
+          {isRegisterMode ? (
+            <>
+              <form onSubmit={handleRegisterSubmit} className="space-y-1.5">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="login-reg-username" className="mb-0.5 block text-[11px] font-medium text-slate-700">
+                      Username
+                    </label>
+                    <input
+                      id="login-reg-username"
+                      type="text"
+                      value={regUsername}
+                      onChange={(e) => setRegUsername(e.target.value)}
+                      autoComplete="username"
+                      required
+                      placeholder="Enter username"
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="login-reg-phone" className="mb-0.5 block text-[11px] font-medium text-slate-700">
+                      Phone Number
+                    </label>
+                    <input
+                      id="login-reg-phone"
+                      type="tel"
+                      value={regPhone}
+                      onChange={(e) => setRegPhone(e.target.value)}
+                      autoComplete="tel"
+                      pattern="[0-9]{10}"
+                      maxLength={10}
+                      required
+                      placeholder="10-digit number"
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                  </div>
+                </div>
 
-              <input
-                id="login-email"
-                type="text"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="username"
-                required
-                placeholder="Enter email, mobile or Student ID"
-                className="w-full rounded-lg border border-slate-200
-                bg-slate-50 px-3 py-2 text-xs outline-none
-                focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              />
-            </div>
+                <div>
+                  <label htmlFor="login-reg-email" className="mb-0.5 block text-[11px] font-medium text-slate-700">
+                    Email Address
+                  </label>
+                  <input
+                    id="login-reg-email"
+                    type="email"
+                    value={regEmail}
+                    onChange={(e) => setRegEmail(e.target.value)}
+                    autoComplete="email"
+                    required
+                    placeholder="Enter email address"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  />
+                </div>
 
-            <div>
-              <label
-                htmlFor="login-password"
-                className="mb-1 block text-xs font-medium text-slate-700"
-              >
-                Password
-              </label>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="login-reg-exam" className="mb-0.5 block text-[11px] font-medium text-slate-700">
+                      Select Exam
+                    </label>
+                    <select
+                      id="login-reg-exam"
+                      value={regExam}
+                      onChange={(e) => setRegExam(e.target.value)}
+                      required
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    >
+                      <option value="">Select your exam</option>
+                      <option value="NIFT">NIFT</option>
+                      <option value="NIT">NIT</option>
+                      <option value="FEED">FEED</option>
+                      <option value="NEED">NEED</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="login-reg-batch" className="mb-0.5 block text-[11px] font-medium text-slate-700">
+                      Test Exam Batch
+                    </label>
+                    <input
+                      id="login-reg-batch"
+                      type="text"
+                      value={regBatch}
+                      onChange={(e) => setRegBatch(e.target.value)}
+                      required
+                      placeholder="e.g. 2026-27"
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                  </div>
+                </div>
 
-              <input
-                id="login-password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                required
-                placeholder="Enter your password"
-                className="w-full rounded-lg border border-slate-200
-                bg-slate-50 px-3 py-2 text-xs outline-none
-                focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              />
+                <div>
+                  <label htmlFor="login-reg-password" className="mb-0.5 block text-[11px] font-medium text-slate-700">
+                    Password
+                  </label>
+                  <input
+                    id="login-reg-password"
+                    type="password"
+                    value={regPassword}
+                    onChange={(e) => setRegPassword(e.target.value)}
+                    autoComplete="new-password"
+                    required
+                    placeholder="Enter password"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  />
+                </div>
 
-              <div className="text-right mt-0.5">
-                <a
-                  href="/forgot-password"
-                  className="text-xs font-medium text-blue-600 hover:underline"
+                <button
+                  type="submit"
+                  className="w-full rounded-lg bg-blue-600 px-3 py-2 mt-1 text-xs font-semibold text-white transition hover:bg-blue-700"
                 >
-                  Forgot password?
-                </a>
-              </div>
-            </div>
+                  Register →
+                </button>
+              </form>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full rounded-lg bg-blue-600 px-3 py-2.5 mt-1
-              text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60">
-              {submitting ? "Signing in..." : "Sign In →"}
-            </button>
-          </form>
+              <p className="mt-3 text-center text-xs text-slate-500">
+                Already have an account?{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setErrorMsg("");
+                    setIsRegisterMode(false);
+                  }}
+                  className="font-medium text-blue-600 hover:underline"
+                >
+                  Sign In
+                </button>
+              </p>
+            </>
+          ) : (
+            <>
+              <form onSubmit={handleSubmit} className="space-y-2.5">
+                {errorMsg && (
+                  <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                    {errorMsg}
+                  </div>
+                )}
+                <div>
+                  <label
+                    htmlFor="login-email"
+                    className="mb-1 block text-xs font-medium text-slate-700">
+                    Student ID, Mobile or Email
+                  </label>
 
-          <div className="my-4 flex items-center gap-3">
-            <span className="h-px flex-1 bg-slate-200" />
-            <span className="text-xs text-slate-400">or</span>
-            <span className="h-px flex-1 bg-slate-200" />
-          </div>
+                  <input
+                    id="login-email"
+                    type="text"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="username"
+                    required
+                    placeholder="Enter email, mobile or Student ID"
+                    className="w-full rounded-lg border border-slate-200
+                    bg-slate-50 px-3 py-2 text-xs outline-none
+                    focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  />
+                </div>
 
-          <button
-            type="button"
-            className="flex w-full items-center justify-center gap-2 rounded-lg border bg-red-600 border-slate-200 px-3 py-2 text-xs font-medium text-white hover:bg-red-900">
-            <span className="text-sm font-bold text-white">G</span>
-            Continue with Google
-          </button>
+                <div>
+                  <label
+                    htmlFor="login-password"
+                    className="mb-1 block text-xs font-medium text-slate-700"
+                  >
+                    Password
+                  </label>
 
-          <p className="mt-4 text-center text-xs text-slate-500">
-            New here?{" "}
-            <a
-              href="/register"
-              className="font-medium text-blue-600 hover:underline">
-              Create an Account
-            </a>
-          </p>
+                  <input
+                    id="login-password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="current-password"
+                    required
+                    placeholder="Enter your password"
+                    className="w-full rounded-lg border border-slate-200
+                    bg-slate-50 px-3 py-2 text-xs outline-none
+                    focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  />
+
+                  <div className="text-right mt-0.5">
+                    <a
+                      href="/forgot-password"
+                      className="text-xs font-medium text-blue-600 hover:underline"
+                    >
+                      Forgot password?
+                    </a>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full rounded-lg bg-blue-600 px-3 py-2.5 mt-1
+                  text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60">
+                  {submitting ? "Signing in..." : "Sign In →"}
+                </button>
+              </form>
+
+              <p className="mt-4 text-center text-xs text-slate-500">
+                New here?{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setErrorMsg("");
+                    setIsRegisterMode(true);
+                  }}
+                  className="font-medium text-blue-600 hover:underline">
+                  Register
+                </button>
+              </p>
+            </>
+          )}
         </div>
       </section>
     </div>

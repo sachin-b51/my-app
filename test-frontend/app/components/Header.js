@@ -1,63 +1,36 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
 import {
   Menu,
   X,
-  FileText,
-  Lock,
-  Sparkles,
   User,
   Phone,
-  MonitorPlay,
-  ArrowRight,
 } from "lucide-react";
+
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
 import LoginPage from "../LoginPage/page";
+
 import {
   fetchStudentMe,
-  fetchPublicTestCatalog,
-  getStudentPortalBase,
 } from "../../lib/lmsApi";
-
-// Replays the jelly motion on hover without changing the navigation item's styling.
-const playJellyAnimation = (event) => {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  const element = event.currentTarget;
-  element.getAnimations().forEach((animation) => animation.cancel());
-
-  element.animate(
-    [
-      { transform: "scale3d(1, 1, 1)" },
-      { transform: "scale3d(1.25, 0.75, 1)", offset: 0.3 },
-      { transform: "scale3d(0.75, 1.25, 1)", offset: 0.4 },
-      { transform: "scale3d(1.15, 0.85, 1)", offset: 0.5 },
-      { transform: "scale3d(0.95, 1.05, 1)", offset: 0.65 },
-      { transform: "scale3d(1.05, 0.95, 1)", offset: 0.75 },
-      { transform: "scale3d(1, 1, 1)" },
-    ],
-    { duration: 900, easing: "ease", fill: "none" }
-  );
-};
 
 function Header() {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [mobileMockTestsOpen, setMobileMockTestsOpen] = useState(false);
-  const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false);
-  const [dbExams, setDbExams] = useState([]);
-  const [totalTestsCount, setTotalTestsCount] = useState(0);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [studentName, setStudentName] = useState("");
 
-  // Sync login status from shared HttpOnly cookie (/api/student/auth/me)
+  // Check login status
   useEffect(() => {
     let active = true;
+
     async function checkLoginStatus() {
       try {
         const res = await fetchStudentMe();
+
         if (active && res.success && res.student) {
           setIsLoggedIn(true);
           setStudentName(res.student.name || "Student");
@@ -65,7 +38,7 @@ function Header() {
           setIsLoggedIn(false);
           setStudentName("");
         }
-      } catch (_) {
+      } catch {
         if (active) {
           setIsLoggedIn(false);
           setStudentName("");
@@ -74,40 +47,47 @@ function Header() {
     }
 
     checkLoginStatus();
+
     return () => {
       active = false;
     };
   }, []);
 
-  useEffect(() => {
-    async function fetchExams() {
-      try {
-        const data = await fetchPublicTestCatalog();
-        if (data.success && Array.isArray(data.exams)) {
-          setDbExams(data.exams);
-          const total = data.exams.reduce((acc, exam) => {
-            const examPapers = (exam.subjects || []).reduce((sAcc, sub) => {
-              return sAcc + (sub.classifications || []).reduce((cAcc, cl) => {
-                return cAcc + (cl.papers?.length > 0 ? cl.papers.length : (cl.count || 0));
-              }, 0);
-            }, 0);
-            return acc + examPapers;
-          }, 0);
-          setTotalTestsCount(total);
-        }
-      } catch (err) {
-        // Fallback gracefully
-      }
-    }
-    fetchExams();
-  }, []);
-
+  // Open login modal
   const openLogin = () => {
     setIsMobileMenuOpen(false);
     setIsLoginOpen(true);
   };
-  const closeLogin = () => setIsLoginOpen(false);
 
+  const closeLogin = () => {
+    setIsLoginOpen(false);
+  };
+
+  // Scroll to Why Choose section
+  const scrollToWhy = () => {
+    setIsMobileMenuOpen(false);
+
+    setTimeout(() => {
+      document.getElementById("why")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 100);
+  };
+
+  // Scroll to FAQ section
+  const scrollToFaq = () => {
+    setIsMobileMenuOpen(false);
+
+    setTimeout(() => {
+      document.getElementById("faq")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 100);
+  };
+
+  // Dashboard button movement
   const moveDashboardButton = (event) => {
     if (
       event.pointerType === "touch" ||
@@ -118,8 +98,23 @@ function Header() {
 
     const button = event.currentTarget;
     const bounds = button.getBoundingClientRect();
-    const x = Math.max(-8, Math.min(8, (event.clientX - (bounds.left + bounds.width / 2)) * 0.12));
-    const y = Math.max(-6, Math.min(6, (event.clientY - (bounds.top + bounds.height / 2)) * 0.12));
+
+    const x = Math.max(
+      -8,
+      Math.min(
+        8,
+        (event.clientX - (bounds.left + bounds.width / 2)) * 0.12
+      )
+    );
+
+    const y = Math.max(
+      -6,
+      Math.min(
+        6,
+        (event.clientY - (bounds.top + bounds.height / 2)) * 0.12
+      )
+    );
+
     button.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   };
 
@@ -127,286 +122,165 @@ function Header() {
     event.currentTarget.style.transform = "";
   };
 
-  // Lock body scroll when mobile menu is open
+  // Lock body scroll when mobile menu opens
   useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = isMobileMenuOpen ? "hidden" : "";
+
     return () => {
       document.body.style.overflow = "";
     };
   }, [isMobileMenuOpen]);
 
-  // Handle escape key
+  // Close mobile menu with Escape
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
         setIsMobileMenuOpen(false);
       }
     };
+
     window.addEventListener("keydown", handleKeyDown);
+
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   return (
     <>
-      <nav className="fixed top-0  z-50 w-full border-b border-white/40 shadow-lg backdrop-blur-lg backdrop-saturate-110 transition-all duration-300 bg-blue-700">
-        <div className="mx-auto w-full max-w-[1520px] px-4 sm:px-6 ">
-          <div className="grid h-[72px] grid-cols-[1fr_auto_1fr] items-center">
+      {/* HEADER */}
+      <nav className="fixed top-0 z-50 h-16 w-full border-b border-white/40 shadow-lg backdrop-blur-3xl backdrop-saturate-110">
 
-            {/* Left: Brand Logo */}
-            <Link href="/" className="flex shrink-0 items-center gap-3 no-underline group">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-500 text-lg font-black text-white shadow-sm transition-transform group-hover:scale-105">
-                PD
-              </div>
+        <div className="mx-auto w-full max-w-[1520px] px-4 sm:px-6">
 
-              <div className="flex flex-col leading-tight">
-                <span className="text-[17px] font-bold text-amber-400 tracking-tight">
-                  Pahal Design
+          <div className="flex h-16 items-center justify-between gap-3">
 
-                </span>
-                <span className=" h-[2px] w-full rounded-full bg-blue-600"></span>
-                <span className="text-[12px] font-bold text-white tracking-normal">
-                  Online Test Series
-                </span>
-              </div>
+            {/* LEFT SIDE - BRAND LOGO */}
+            <Link
+              href="/"
+              className="flex shrink-0 items-center"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo%20pahal.jpg.jpeg"
+                alt="Pahal Design"
+                className="h-16 w-30"
+              />
             </Link>
 
-            {/* Desktop Navigation (Matching Screenshot) */}
-            <div className="hidden lg:col-start-2 lg:flex items-center justify-center gap-5 xl:gap-8 text-[15px] font-medium text-white  font-semibold">
+            {/* CENTER - DESKTOP NAVIGATION */}
+            <div className="hidden flex-1 items-center justify-center gap-7 text-sm font-semibold lg:flex">
 
-              {/* Home */}
+              {/* HOME */}
               <Link
                 href="/"
-                className="hover:bg-blue-500 px-2 py-1 rounded-2xl"
-                onMouseEnter={playJellyAnimation}
-
+                className="whitespace-nowrap text-slate-700 transition hover:text-blue-600"
               >
                 Home
               </Link>
 
-              {/* About */}
-              <Link
-                className="hover:bg-blue-500 px-2 py-1 rounded-2xl"
-                href="/about"
-                onMouseEnter={playJellyAnimation}
-
-              >
-                About
-              </Link>
-
-              {/* Mock Tests (With Dropdown) */}
-              <div className="group relative">
-                <Link
-                  href="/mock-test"
-                  onMouseEnter={playJellyAnimation}
-                  className="flex items-center hover:bg-blue-500 px-2 py-1 rounded-2xl"
-                >
-                  Mock Tests
-                </Link>
-
-                <div className="absolute left-1/2 -translate-x-1/2 top-full z-50 hidden w-[270px] overflow-hidden rounded-2xl border border-slate-100 bg-white p-2 shadow-xl shadow-slate-200/50 group-hover:block">
-                  <Link
-                    href="/mock-test"
-                    className="flex items-center justify-between rounded-xl px-3 py-2 text-[13px] font-bold text-slate-800 hover:bg-blue-50"
-                  >
-                    <span className="flex items-center gap-2">
-                      <FileText size={14} className="text-blue-600" />
-                      <span>All Mock Tests</span>
-                    </span>
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">
-                      {totalTestsCount || 437}
-                    </span>
-                  </Link>
-
-                  <div className="my-1 border-t border-slate-100" />
-                  <p className="px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-slate-400">
-                    Exam Categories
-                  </p>
-
-                  {(dbExams.length > 0
-                    ? dbExams.map((e) => ({
-                      name: `${e.name} Mocks`,
-                      examName: e.name,
-                      count:
-                        (e.subjects || []).reduce(
-                          (sAcc, sub) =>
-                            sAcc +
-                            (sub.classifications || []).reduce(
-                              (cAcc, cl) =>
-                                cAcc +
-                                (cl.papers?.length > 0 ? cl.papers.length : (cl.count || 0)),
-                              0
-                            ),
-                          0
-                        ) || e.count || 0,
-                    }))
-                    : [
-                      { name: "CEED Mocks", examName: "CEED", count: 9 },
-                      { name: "CUET UG Mocks", examName: "CUET UG", count: 356 },
-                      { name: "GK & Current Affairs Mocks", examName: "GK & Current Affairs", count: 43 },
-                      { name: "NID Mocks", examName: "NID", count: 2 },
-                      { name: "NIFT Mocks", examName: "NIFT", count: 14 },
-                      { name: "UCEED Mocks", examName: "UCEED", count: 13 },
-                    ]
-                  ).map((item) => (
-                    <Link
-                      key={item.name}
-                      href={`/mock-test?exam=${encodeURIComponent(item.examName)}`}
-                      className="flex items-center justify-between rounded-lg px-3 py-1.5 text-[14px] font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600"
-                    >
-                      <span>{item.name}</span>
-                      <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-600">
-                        {item.count}
-                      </span>
-                    </Link>
-                  ))}
-
-                  <div className="my-1 border-t border-slate-100" />
-                  <a
-                    href="/mock-test#previous-year-papers"
-                    className="flex items-center justify-between rounded-lg px-3 py-1.5 text-[13px] font-bold text-amber-700 hover:bg-amber-50"
-                  >
-                    <span>Prev. Year Paper (PYQ)</span>
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px]">
-                      PYQ
-                    </span>
-                  </a>
-                </div>
-              </div>
-
-              {/* Study Resources (With Dropdown) */}
-              <div className="group relative">
-                <Link
-                  href="/student-dashboard/free-resources"
-                  onMouseEnter={playJellyAnimation}
-                  className="flex items-center transition-colors hover:bg-blue-500 px-2 py-1 rounded-2xl"
-                >
-                  Study Resources
-                </Link>
-
-                <div className="absolute left-1/2 -translate-x-1/2 top-full z-50 hidden w-[260px] overflow-hidden rounded-2xl border border-slate-100 bg-white p-2 shadow-xl shadow-slate-200/50 group-hover:block">
-                  <button
-                    type="button"
-                    onClick={openLogin}
-                    className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left hover:bg-blue-50"
-                  >
-                    <span className="shrink-0 rounded-lg bg-blue-50 p-2 text-blue-500">
-                      <Lock size={14} />
-                    </span>
-                    <div>
-                      <span className="block text-[14px] font-bold text-slate-800">
-                        Paid Membership
-                      </span>
-                      <span className="block text-[12px] text-slate-400">
-                        Premium Notes &amp; solved guides
-                      </span>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={openLogin}
-                    className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left hover:bg-amber-50/60"
-                  >
-                    <span className="shrink-0 rounded-lg bg-amber-50 p-2 text-amber-500">
-                      <Sparkles size={14} />
-                    </span>
-                    <div>
-                      <span className="block text-[14px] font-bold text-slate-800">
-                        Study Material
-                      </span>
-                      <span className="block text-[12px] text-slate-400">
-                        Open Access Seats &amp; Syllabus
-                      </span>
-                    </div>
-                  </button>
-                </div>
-              </div>
-
-              {/* Online Classes */}
+              {/* WHY CHOOSE */}
               <button
                 type="button"
-                onClick={openLogin}
-                onMouseEnter={playJellyAnimation}
-                className="transition-colors hover:bg-blue-500 px-2 py-1 rounded-2xl"
+                onClick={scrollToWhy}
+                className="whitespace-nowrap text-slate-700 transition hover:text-blue-600"
               >
+                Why Choose
+              </button>
+
+              {/* FAQ */}
+              <button
+                type="button"
+                onClick={scrollToFaq}
+                className="whitespace-nowrap text-slate-700 transition hover:text-blue-600"
+              >
+                FAQ
+              </button>
+
+              {/* SIGN IN */}
+              {!isLoggedIn && (
+                <button
+                  type="button"
+                  onClick={openLogin}
+                  className="whitespace-nowrap text-slate-700 transition hover:text-blue-600"
+                >
+                  Sign In
+                </button>
+              )}
+
+              {/*
+              <Link href="/about">About</Link>
+              <Link href="/mock-test">Mock Tests</Link>
+
+              <Link href="/student-dashboard/free-resources">
+                Study Resources
+              </Link>
+
+              <button onClick={openLogin}>
                 Online Classes
               </button>
 
-              {/* Contact */}
-              <Link
-                href="/contact"
-                onMouseEnter={playJellyAnimation}
-                className="transition-colors hover:bg-blue-500 px-2 py-1 rounded-2xl"
-              >
-                Contact
-              </Link>
-
+              <Link href="/contact">Contact</Link>
+              */}
             </div>
 
-            {/* Right: Theme Toggle + Student / Guest Actions */}
-            <div className="hidden lg:col-start-3 lg:flex items-center justify-end gap-3">
+            {/* RIGHT SIDE - ACTIONS */}
+            <div className="hidden shrink-0 items-center justify-end gap-3 lg:flex">
+
+              <ThemeToggle />
+
               {isLoggedIn ? (
-                <>
-                  <ThemeToggle />
-                  <Link
-                    href="/student-dashboard"
-                    onPointerMove={moveDashboardButton}
-                    onPointerLeave={resetDashboardButton}
-                    onPointerCancel={resetDashboardButton}
-                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-2xl bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-amber-600 will-change-transform"
-                  >
-                    <User size={18} />
-                    <span>Dashboard ({studentName || "Student"})</span>
-                  </Link>
-                </>
+                <Link
+                  href="/student-dashboard"
+                  onPointerMove={moveDashboardButton}
+                  onPointerLeave={resetDashboardButton}
+                  onPointerCancel={resetDashboardButton}
+                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-2xl bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-amber-500"
+                >
+                  <User size={18} />
+
+                  <span>
+                    Dashboard ({studentName || "Student"})
+                  </span>
+                </Link>
               ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={openLogin}
-                    className="whitespace-nowrap py-2 font-medium text-slate-700 transition-colors hover:text-blue-600 cursor-pointer"
-                  >
-                    Sign In
-                  </button>
-                  <ThemeToggle />
-                  <button
-                    type="button"
-                    onClick={openLogin}
-                    className="inline-flex items-center justify-center whitespace-nowrap rounded-2xl bg-blue-600 px-5 py-2.5 text-[14px] font-semibold text-white shadow-sm shadow-blue-600/30 transition-all hover:bg-blue-700 hover:shadow-md cursor-pointer"
-                  >
-                    Create Account
-                  </button>
-                </>
+                <button
+                  type="button"
+                  onClick={openLogin}
+                  className="inline-flex items-center justify-center whitespace-nowrap rounded-2xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+                >
+                  Create Account
+                </button>
               )}
             </div>
 
-            {/* Mobile / Tablet Controls (< lg) */}
-            <div className="col-start-3 flex items-center justify-self-end gap-3 lg:hidden">
+            {/* MOBILE CONTROLS */}
+            <div className="flex items-center gap-2 lg:hidden">
+
               <ThemeToggle />
 
               {!isLoggedIn && (
                 <button
                   type="button"
                   onClick={openLogin}
-                  className="hidden sm:inline-flex items-center rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700"
+                  className="hidden rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white sm:inline-flex"
                 >
-                  Create Account
+                  Sign In
                 </button>
               )}
 
-              {/* Hamburger Button */}
               <button
                 type="button"
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                onClick={() =>
+                  setIsMobileMenuOpen(!isMobileMenuOpen)
+                }
+                aria-label="Toggle navigation menu"
                 aria-expanded={isMobileMenuOpen}
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700"
               >
-                {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+                {isMobileMenuOpen ? (
+                  <X size={20} />
+                ) : (
+                  <Menu size={20} />
+                )}
               </button>
             </div>
 
@@ -414,26 +288,33 @@ function Header() {
         </div>
       </nav>
 
-      {/* Mobile Drawer Backdrop */}
+      {/* MOBILE MENU BACKDROP */}
       {isMobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm transition-opacity lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm lg:hidden"
           onClick={() => setIsMobileMenuOpen(false)}
-          aria-hidden="true"
         />
       )}
 
-      {/* Mobile Drawer */}
+      {/* MOBILE MENU */}
       <div
-        className={`site-drawer fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-[340px] flex-col bg-white shadow-2xl transition-transform duration-300 ease-in-out lg:hidden ${isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
+        className={`fixed bottom-0 right-0 top-0 z-50 flex w-full max-w-[340px] flex-col bg-white shadow-2xl transition-transform duration-300 lg:hidden ${isMobileMenuOpen
+          ? "translate-x-0"
+          : "translate-x-full"
           }`}
       >
+
+        {/* MOBILE HEADER */}
         <div className="flex h-[72px] items-center justify-between border-b border-slate-100 px-5">
+
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-sm font-black text-white">
               PD
             </div>
-            <span className="font-bold text-slate-900">Pahal Design</span>
+
+            <span className="font-bold text-slate-900">
+              Pahal Design
+            </span>
           </div>
 
           <button
@@ -445,60 +326,55 @@ function Header() {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-1 text-sm font-medium">
+        {/* MOBILE NAVIGATION */}
+        <div className="flex-1 space-y-2 overflow-y-auto p-4 text-sm font-medium">
+
+          {/* HOME */}
           <Link
             href="/"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition"
+            className="flex w-full items-center rounded-xl px-4 py-3 text-slate-700 hover:bg-blue-50 hover:text-blue-600"
           >
             Home
           </Link>
 
-          <Link
-            href="/about"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition"
+          {/* WHY CHOOSE */}
+          <button
+            type="button"
+            onClick={scrollToWhy}
+            className="flex w-full items-center rounded-xl px-4 py-3 text-left text-slate-700 hover:bg-blue-50 hover:text-blue-600"
           >
-            About
-          </Link>
+            Why Choose Pahal Design
+          </button>
 
-          <Link
-            href="/mock-test"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="flex items-center justify-between rounded-xl px-4 py-3 text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition"
+          {/* FAQ */}
+          <button
+            type="button"
+            onClick={scrollToFaq}
+            className="flex w-full items-center rounded-xl px-4 py-3 text-left text-slate-700 hover:bg-blue-50 hover:text-blue-600"
           >
-            <span>Mock Tests</span>
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
-              {totalTestsCount || 437}
-            </span>
-          </Link>
+            Frequently Asked Questions
+          </button>
 
-          <Link
-            href="/student-dashboard/free-resources"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition"
-          >
+          {/*
+          <Link href="/about">About</Link>
+          <Link href="/mock-test">Mock Tests</Link>
+
+          <Link href="/student-dashboard/free-resources">
             Study Resources
           </Link>
 
-          <button
-            type="button"
-            onClick={openLogin}
-            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition text-left"
-          >
+          <button onClick={openLogin}>
             Online Classes
           </button>
 
-          <Link
-            href="/contact"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition"
-          >
-            Contact
-          </Link>
+          <Link href="/contact">Contact</Link>
+          */}
         </div>
 
-        <div className="border-t border-slate-100 p-4 space-y-3 bg-slate-50/70">
+        {/* MOBILE BOTTOM ACTIONS */}
+        <div className="space-y-3 border-t border-slate-100 bg-slate-50/70 p-4">
+
           {isLoggedIn ? (
             <Link
               href="/student-dashboard"
@@ -506,17 +382,18 @@ function Header() {
               onPointerMove={moveDashboardButton}
               onPointerLeave={resetDashboardButton}
               onPointerCancel={resetDashboardButton}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 will-change-transform"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-xs font-bold text-white"
             >
               <User size={16} />
-              <span>Go to Student Dashboard</span>
+              Go to Student Dashboard
             </Link>
           ) : (
             <div className="grid grid-cols-2 gap-2">
+
               <button
                 type="button"
                 onClick={openLogin}
-                className="flex h-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"
+                className="flex h-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700"
               >
                 Sign In
               </button>
@@ -524,26 +401,28 @@ function Header() {
               <button
                 type="button"
                 onClick={openLogin}
-                className="flex h-11 items-center justify-center rounded-xl bg-blue-600 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700"
+                className="flex h-11 items-center justify-center rounded-xl bg-blue-600 text-xs font-bold text-white"
               >
                 Create Account
               </button>
+
             </div>
           )}
 
+          {/* WHATSAPP */}
           <a
             href="https://wa.me/918750591056"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-center gap-2 rounded-xl bg-emerald-50 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition"
+            className="flex items-center justify-center gap-2 rounded-xl bg-emerald-50 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100"
           >
             <Phone size={14} />
-            <span>WhatsApp +91 8750591056</span>
+            WhatsApp +91 8750591056
           </a>
         </div>
       </div>
 
-      {/* Login Modal */}
+      {/* LOGIN MODAL */}
       <LoginPage
         isOpen={isLoginOpen}
         onClose={closeLogin}
