@@ -1,4 +1,5 @@
 import "./globals.css";
+import Script from "next/script";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 
@@ -24,14 +25,12 @@ export default function RootLayout({ children }) {
           href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap"
           rel="stylesheet"
         />
-        {/* Avoid flash of the wrong theme on load */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("pd-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`,
-          }}
-        />
       </head>
       <body className="min-h-screen bg-slate-50 antialiased selection:bg-blue-600 selection:text-white">
+        {/* Avoid flash of the wrong theme on load */}
+        <Script id="pd-theme-init" strategy="beforeInteractive">
+          {`try{var t=localStorage.getItem("pd-theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`}
+        </Script>
         <Header />
         {children}
         <Footer />

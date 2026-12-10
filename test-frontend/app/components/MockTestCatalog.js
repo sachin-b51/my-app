@@ -466,7 +466,7 @@ export default function MockTestCatalog({ embedded = false }) {
                 key={exam.id}
                 title={exam.name}
                 count={exam.count}
-                subtitle={`${exam.count} Subjects${exam.description ? ` · ${exam.description}` : ""}`}
+                subtitle={`${exam.count} ${exam.count === 1 ? "Batch" : "Batches"}${exam.description ? ` · ${exam.description}` : ""}`}
                 upcoming={Boolean(exam.upcoming)}
                 active={currentExam === exam}
                 onClick={() => handleExamChange(exam)}
@@ -481,10 +481,10 @@ export default function MockTestCatalog({ embedded = false }) {
           )}
         </Section>
 
-        {/* LEVEL 2: SUBJECT */}
+        {/* LEVEL 2: BATCH */}
         <Section
-          title="Select Subject / Paper"
-          description={`Filter mock papers by specific subject syllabus for ${currentExam?.name || "the selected exam"}.`}
+          title="Select Batch"
+          description={`Filter mock papers by batch for ${currentExam?.name || "the selected exam"}.`}
         >
           {subjects.length ? (
             subjects.map((subject) => (
@@ -499,7 +499,7 @@ export default function MockTestCatalog({ embedded = false }) {
             ))
           ) : (
             <p className="text-sm text-slate-500">
-              No published subjects are available for this examination.
+              No batches with published tests are available for this examination.
             </p>
           )}
         </Section>

@@ -7,153 +7,16 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { X, ArrowRight } from "lucide-react";
 import { Inter } from "next/font/google";
 import Register from "./Register";
-import { fetchPublicTestCatalog } from "../../lib/lmsApi";
+import {
+  fetchPublicTestCatalog,
+  fetchStudentMe,
+  selectTestAndAutoAdmit,
+  redirectToStudentPortal,
+} from "../../lib/lmsApi";
 
 const inter = Inter({ subsets: ["latin"] });
 const simpleHeadingStyle = { fontFamily: "inherit", fontWeight: 600, fontStyle: "normal", letterSpacing: "normal", textTransform: "none" };
 
-// 1. DEFAULT EXAMS DATA (Matches high-design mockups + fallback)
-const defaultExamsData = [
-  {
-    id: 1,
-    name: "NIFT B.Des",
-    shortCode: "NIFT",
-    category: "Design Entrance",
-    categoryKey: "design",
-    badge: "Active",
-    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
-    tags: ["CBT interface", "Timer", "Analysis"],
-    papers: [
-      { id: 101, title: "NIFT 2025 Full Mock Test 01", format: "Full Mock", duration: "120 Mins", marks: "100 Marks", questions: "100 Qs" },
-      { id: 102, title: "NIFT 2024 Solved PYQ Paper", format: "PYQ", duration: "120 Mins", marks: "100 Marks", questions: "100 Qs" },
-      { id: 103, title: "NIFT GAT Reasoning & English Sectional", format: "Sectional", duration: "60 Mins", marks: "50 Marks", questions: "50 Qs" },
-    ],
-  },
-  {
-    id: 2,
-    name: "NID DAT Prelims",
-    shortCode: "NID",
-    category: "Design Entrance",
-    categoryKey: "design",
-    badge: "Active",
-    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
-    tags: ["CBT interface", "Timer", "Analysis"],
-    papers: [
-      { id: 201, title: "NID DAT Prelims 2025 Mock 01", format: "Full Mock", duration: "180 Mins", marks: "100 Marks", questions: "68 Qs" },
-      { id: 202, title: "NID DAT 2024 Official Paper", format: "PYQ", duration: "180 Mins", marks: "100 Marks", questions: "65 Qs" },
-    ],
-  },
-  {
-    id: 3,
-    name: "UCEED (IIT Bombay)",
-    shortCode: "UCEE",
-    category: "Design Entrance",
-    categoryKey: "design",
-    badge: "Active",
-    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
-    tags: ["CBT interface", "Timer", "Analysis"],
-    papers: [
-      { id: 301, title: "UCEED 2025 Part-A Full Mock", format: "Full Mock", duration: "150 Mins", marks: "240 Marks", questions: "57 Qs" },
-      { id: 302, title: "UCEED 2024 Solved Official Paper", format: "PYQ", duration: "180 Mins", marks: "300 Marks", questions: "68 Qs" },
-    ],
-  },
-  {
-    id: 4,
-    name: "NATA 2025",
-    shortCode: "NATA",
-    category: "Architecture",
-    categoryKey: "architecture",
-    badge: "Active",
-    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
-    tags: ["CBT interface", "Timer", "Analysis"],
-    papers: [
-      { id: 401, title: "NATA 2025 Full Length Mock 01", format: "Full Mock", duration: "180 Mins", marks: "200 Marks", questions: "125 Qs" },
-      { id: 402, title: "NATA Architectural Awareness & Math", format: "Sectional", duration: "90 Mins", marks: "100 Marks", questions: "60 Qs" },
-    ],
-  },
-  {
-    id: 5,
-    name: "JEE Paper 2 (B.Arch)",
-    shortCode: "JEE",
-    category: "Architecture",
-    categoryKey: "architecture",
-    badge: "Active",
-    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
-    tags: ["CBT interface", "Timer", "Analysis"],
-    papers: [
-      { id: 501, title: "JEE Main Paper 2 Full CBT Mock", format: "Full Mock", duration: "180 Mins", marks: "400 Marks", questions: "82 Qs" },
-      { id: 502, title: "JEE B.Arch Aptitude & Drawing Theory", format: "Sectional", duration: "120 Mins", marks: "200 Marks", questions: "50 Qs" },
-    ],
-  },
-  {
-    id: 6,
-    name: "CEED (IIT M.Des)",
-    shortCode: "CEED",
-    category: "Master’s & PG",
-    categoryKey: "masters",
-    badge: "Active",
-    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
-    tags: ["CBT interface", "Timer", "Analysis"],
-    papers: [
-      { id: 601, title: "CEED 2025 Part-A Objective Mock", format: "Full Mock", duration: "60 Mins", marks: "100 Marks", questions: "41 Qs" },
-      { id: 602, title: "CEED 2024 Official Solved Mock", format: "PYQ", duration: "180 Mins", marks: "200 Marks", questions: "45 Qs" },
-    ],
-  },
-  {
-    id: 7,
-    name: "NIFT M.Des",
-    shortCode: "NIFT",
-    category: "Master’s & PG",
-    categoryKey: "masters",
-    badge: "Active",
-    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
-    tags: ["CBT interface", "Timer", "Analysis"],
-    papers: [
-      { id: 701, title: "NIFT Master's GAT Advanced Mock", format: "Full Mock", duration: "120 Mins", marks: "100 Marks", questions: "100 Qs" },
-    ],
-  },
-  {
-    id: 8,
-    name: "CUET UG Design",
-    shortCode: "CUET",
-    category: "CUET & Fine Arts",
-    categoryKey: "cuet",
-    badge: "Active",
-    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
-    tags: ["CBT interface", "Timer", "Analysis"],
-    papers: [
-      { id: 801, title: "CUET Fine Arts & Visual Arts Mock", format: "Full Mock", duration: "45 Mins", marks: "200 Marks", questions: "50 Qs" },
-      { id: 802, title: "CUET General Test Sectional Practice", format: "Sectional", duration: "60 Mins", marks: "250 Marks", questions: "60 Qs" },
-    ],
-  },
-  {
-    id: 9,
-    name: "Fine Arts & BFA",
-    shortCode: "Fine",
-    category: "CUET & Fine Arts",
-    categoryKey: "cuet",
-    badge: "Active",
-    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
-    tags: ["CBT interface", "Timer", "Analysis"],
-    papers: [
-      { id: 901, title: "College of Art BFA Theory Mock 01", format: "Full Mock", duration: "60 Mins", marks: "100 Marks", questions: "50 Qs" },
-    ],
-  },
-  {
-    id: 10,
-    name: "Daily GK & Current Affairs",
-    shortCode: "GK",
-    category: "General Knowledge",
-    categoryKey: "gk",
-    badge: "Active",
-    description: "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
-    tags: ["CBT interface", "Timer", "Analysis"],
-    papers: [
-      { id: 1001, title: "Design Culture & Art History Daily Quiz", format: "Daily Quiz", duration: "25 Mins", marks: "50 Marks", questions: "25 Qs" },
-      { id: 1002, title: "National & International Current Affairs", format: "Daily Quiz", duration: "30 Mins", marks: "60 Marks", questions: "30 Qs" },
-    ],
-  },
-];
 
 // Categories definition
 const examCategories = [
@@ -401,11 +264,13 @@ export default function Home({ embedded = false }) {
   const faqHoverTimerRef = useRef(null);
 
   // REACT STATE: values that can change on the screen.
-  // Exam list and selected category
-  const [exams, setExams] = useState(defaultExamsData);
+  // Exam list and selected category (dynamic from backend only)
+  const [exams, setExams] = useState([]);
+  const [examsLoading, setExamsLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedExamForModal, setSelectedExamForModal] = useState(null);
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+  const [registerPaperId, setRegisterPaperId] = useState(null);
 
   // These states control the sample mock test (CBT widget).
   // Interactive CBT widget
@@ -471,15 +336,23 @@ export default function Home({ embedded = false }) {
     async function loadData() {
       try {
         const data = await fetchPublicTestCatalog();
-        if (data.success && Array.isArray(data.exams) && data.exams.length > 0) {
+        if (data.success && Array.isArray(data.exams)) {
+          if (data.exams.length === 0) {
+            setExams([]);
+            return;
+          }
           const loaded = data.exams.map((exam, index) => {
             const allPapers = [];
+            const batchNamesSet = new Set();
             (exam.subjects || []).forEach((subject) => {
+              if (subject.name) batchNamesSet.add(subject.name);
               (subject.classifications || []).forEach((classification) => {
                 (classification.papers || []).forEach((paper) => {
+                  if (paper.batch_name) batchNamesSet.add(paper.batch_name);
                   allPapers.push({
                     id: paper.id,
                     title: paper.title || `${exam.name} Paper`,
+                    batch_name: paper.batch_name || subject.name || "",
                     format: paper.format || "Full Mock",
                     duration: paper.durationMinutes ? `${paper.durationMinutes} Mins` : "120 Mins",
                     marks: paper.totalMarks ? `${paper.totalMarks} Marks` : "100 Marks",
@@ -489,6 +362,7 @@ export default function Home({ embedded = false }) {
                 });
               });
             });
+            const batchTags = Array.from(batchNamesSet);
 
             const lower = (exam.name || "").toLowerCase();
             let catName = "Design Entrance";
@@ -514,14 +388,18 @@ export default function Home({ embedded = false }) {
               category: catName,
               badge: "Active",
               description: exam.description || "Choose a phase, select a mock mode, read the instructions and start your CBT practice.",
-              tags: ["CBT interface", "Timer", "Analysis"],
-              papers: allPapers.length > 0 ? allPapers : (defaultExamsData[index % defaultExamsData.length]?.papers || []),
+              tags: batchTags.length > 0 ? batchTags : ["CBT interface", "Timer", "Analysis"],
+              papers: allPapers,
             };
           });
           setExams(loaded);
+        } else {
+          setExams([]);
         }
       } catch (e) {
-        // Keep defaultExamsData
+        setExams([]);
+      } finally {
+        setExamsLoading(false);
       }
     }
     loadData();
@@ -952,16 +830,13 @@ export default function Home({ embedded = false }) {
             </p>
 
             <div className="cta hero-in">
-              <button type="button" className="btn p" onClick={() => setIsRegisterOpen(true)}>
+              <button type="button" className="btn p" onClick={goExams}>
                 <span>Start Test</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
               </button>
               <a className="btn g" href="#exams" onClick={goExams}>Explore exams</a>
             </div>
 
-            <div className="quick hero-in">
-              <button type="button" onClick={() => { setSelectedCategory("General Knowledge"); goExams(); }}>Daily GK quiz</button>
-            </div>
 
             <div className="stats mt-4">
               <div><CountUp to={exams.length} /><span>Available exams</span></div>
@@ -1073,7 +948,7 @@ export default function Home({ embedded = false }) {
         </div>
 
         {/* 3. CHOOSE YOUR EXAM */}
-        {/* <section id="exams" className="home-section">
+        <section id="exams" className="home-section">
           <div className="sh">
             <div>
               <div className="sh-title">
@@ -1119,13 +994,31 @@ export default function Home({ embedded = false }) {
                       <p>{exam.description}</p>
                       <div className="tags">{(exam.tags || []).map((t, i) => <span key={i}>{t}</span>)}</div>
 
-                      <button type="button" className="ghost" onClick={() => setSelectedExamForModal(exam)}>
-                        View papers ({exam.papers?.length || 0})
-                      </button>
-                      <Link className="solid" href={`/resgister?paperId=${encodeURIComponent(exam.papers?.[0]?.id || exam.id)}`}>
-                        <span>Start mock</span>
+                      <button
+                        type="button"
+                        className="solid"
+                        style={{ gridColumn: "1 / -1" }}
+                        onClick={async () => {
+                          const targetPaperId = exam.papers?.[0]?.id || exam.id;
+                          try {
+                            const me = await fetchStudentMe();
+                            if (me?.success && me?.student) {
+                              if (targetPaperId) {
+                                try {
+                                  await selectTestAndAutoAdmit(targetPaperId);
+                                } catch (_) {}
+                              }
+                              redirectToStudentPortal(targetPaperId);
+                              return;
+                            }
+                          } catch (_) {}
+                          setRegisterPaperId(targetPaperId);
+                          setIsRegisterOpen(true);
+                        }}
+                      >
+                        <span>Start Test</span>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-                      </Link>
+                      </button>
 
                       <div className="wave" aria-hidden="true">
                         <svg viewBox="0 0 400 60" fill="currentColor" preserveAspectRatio="none">
@@ -1135,12 +1028,14 @@ export default function Home({ embedded = false }) {
                     </article>
                   ))}
                 </div>
+              ) : examsLoading ? (
+                <div className="none" style={{ display: "block" }}>Loading free exams from server...</div>
               ) : (
-                <div className="none" style={{ display: "block" }}>No exams available in this category yet.</div>
+                <div className="none" style={{ display: "block" }}>No free exams available in this category yet.</div>
               )}
             </div>
           </div>
-        </section> */}
+        </section>
 
         {/* 4. WHY CHOOSE */}
         <section id="why" className="home-section">
@@ -1333,6 +1228,7 @@ export default function Home({ embedded = false }) {
                     <div>
                       <h4>{paper.title}</h4>
                       <div className="paper-meta">
+                        {paper.batch_name && <span className="paper-badge">{paper.batch_name}</span>}
                         <span className="paper-badge">{paper.format}</span>
                         <span className="paper-badge">{paper.duration}</span>
                         <span className="paper-badge">{paper.marks}</span>
@@ -1352,7 +1248,14 @@ export default function Home({ embedded = false }) {
           </div>
         </div>
       )}
-      <Register isOpen={isRegisterOpen} onClose={() => setIsRegisterOpen(false)} />
+      <Register
+        isOpen={isRegisterOpen}
+        onClose={() => {
+          setIsRegisterOpen(false);
+          setRegisterPaperId(null);
+        }}
+        paperId={registerPaperId}
+      />
     </div>
   );
 }

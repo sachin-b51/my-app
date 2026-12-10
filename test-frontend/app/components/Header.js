@@ -15,6 +15,7 @@ import LoginPage from "../LoginPage/page";
 
 import {
   fetchStudentMe,
+  redirectToStudentPortal,
 } from "../../lib/lmsApi";
 
 function Header() {
@@ -61,6 +62,18 @@ function Header() {
 
   const closeLogin = () => {
     setIsLoginOpen(false);
+  };
+
+  // Scroll to Exams section
+  const scrollToExams = () => {
+    setIsMobileMenuOpen(false);
+
+    setTimeout(() => {
+      document.getElementById("exams")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 100);
   };
 
   // Scroll to Why Choose section
@@ -180,6 +193,15 @@ function Header() {
               {/* WHY CHOOSE */}
               <button
                 type="button"
+                onClick={scrollToExams}
+                className="whitespace-nowrap text-slate-700 transition hover:text-blue-600"
+              >
+                Exams
+              </button>
+
+              {/* WHY CHOOSE */}
+              <button
+                type="button"
                 onClick={scrollToWhy}
                 className="whitespace-nowrap text-slate-700 transition hover:text-blue-600"
               >
@@ -228,8 +250,9 @@ function Header() {
               <ThemeToggle />
 
               {isLoggedIn ? (
-                <Link
-                  href="/student-dashboard"
+                <button
+                  type="button"
+                  onClick={() => redirectToStudentPortal()}
                   onPointerMove={moveDashboardButton}
                   onPointerLeave={resetDashboardButton}
                   onPointerCancel={resetDashboardButton}
@@ -238,9 +261,9 @@ function Header() {
                   <User size={18} />
 
                   <span>
-                    Dashboard ({studentName || "Student"})
+                    Go to Student Panel
                   </span>
-                </Link>
+                </button>
               ) : (
                 <button
                   type="button"
@@ -376,17 +399,20 @@ function Header() {
         <div className="space-y-3 border-t border-slate-100 bg-slate-50/70 p-4">
 
           {isLoggedIn ? (
-            <Link
-              href="/student-dashboard"
-              onClick={() => setIsMobileMenuOpen(false)}
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                redirectToStudentPortal();
+              }}
               onPointerMove={moveDashboardButton}
               onPointerLeave={resetDashboardButton}
               onPointerCancel={resetDashboardButton}
               className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-xs font-bold text-white"
             >
               <User size={16} />
-              Go to Student Dashboard
-            </Link>
+              Go to Student Panel
+            </button>
           ) : (
             <div className="grid grid-cols-2 gap-2">
 
